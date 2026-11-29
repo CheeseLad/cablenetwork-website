@@ -46,13 +46,15 @@
     "dropdown": false
   },
   {
-    "name": "Discord",
-    "href": "https://discord.gg/cable-network-702877615136178326",
+    "name": "Donation Store",
+    "href": "https://cable-network.tebex.store",
+    "dropdown": false,
     "external": true
   },
   {
-    "name": "Store",
-    "href": "https://cable-network.tebex.io",
+    "name": "Discord",
+    "href": "https://discord.gg/cable-network-702877615136178326",
+    "dropdown": false,
     "external": true
   }
 ]

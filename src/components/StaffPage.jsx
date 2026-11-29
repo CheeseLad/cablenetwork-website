@@ -156,7 +156,7 @@ const StaffPage = () => {
     <div className="bg-gray-100 dark:bg-[#09090b] p-8 transition-colors duration-200">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold text-green-500">Meet Our Staff</h1>
-        <p className="text-xl text-gray-600 dark:text-[#a1a1aa]">Fancy joining our excellent team? Apply for staff <a href="https://forms.gle/RRRr2fhtbHXucgvu7" target="_blank" rel="noopener noreferrer" className="text-green-500 hover:underline">here</a>!</p>
+        <p className="text-xl text-gray-600 dark:text-[#a1a1aa]">Fancy joining our excellent team? Apply for staff on our <a href="https://discord.gg/cable-network-702877615136178326" target="_blank" rel="noopener noreferrer" className="text-green-500 hover:underline">Discord</a>!</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">

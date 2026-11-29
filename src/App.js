@@ -9,9 +9,11 @@ import StaffPage from "./components/StaffPage";
 import SteamWorkshopGrid from "./components/SteamWorkshopGrid";
 import LeaderboardPage from "./components/LeaderboardPage";
 import ItemTable from "./components/ItemTable";
+//import ShopPage from "./components/ShopPage";
 import PermissionGenerator from "./components/PermissionGenerator";
 import DocViewer from './components/DocViewer';
 import PageTitleUpdater from './components/PageTitleUpdater';
+//import ShopPageV2 from './components/ShopPageV2';
 import { DOCS } from './config/docsConfig';
 
 function App() {
@@ -34,6 +36,36 @@ function App() {
                 </div>
               }
             />
+{/*            <Route
+              path="/shop-old"
+              element={
+                <div>
+                  <Navbar />
+                  <ShopPage />
+                  <Footer />
+                </div>
+              }
+            />
+            <Route
+              path="/shop"
+              element={
+                <div>
+                  <Navbar />
+                  <ShopPageV2 />
+                  <Footer />
+                </div>
+              }
+            />            
+            <Route
+              path="/store"
+              element={
+                <div>
+                  <Navbar />
+                  <ShopPageV2 />
+                  <Footer />
+                </div>
+              }
+            />*/}
             <Route
               path="/economy"
               element={
