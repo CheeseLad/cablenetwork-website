@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Loader2, RefreshCw, ExternalLink, AlertCircle, Search, FileText, Github } from 'lucide-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSpinner, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { loadMarkdownDoc } from '../utils/markdownDocs';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -113,14 +115,14 @@ const DocViewer = ({
         <div className="bg-white dark:bg-[#131316] p-6 sm:p-10 rounded-xl shadow-md dark:border dark:border-[#27272a]">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-center">
-              <Loader2 className="w-10 h-10 text-green-500 animate-spin mb-4" />
+              <FontAwesomeIcon icon={faSpinner} spin className="w-10 h-10 text-green-500 mb-4" />
               <p className="text-gray-600 dark:text-gray-300 font-medium text-lg">
                 Loading document...
               </p>
             </div>
           ) : error ? (
             <div className="py-12 flex flex-col items-center justify-center text-center max-w-md mx-auto">
-              <AlertCircle className="w-12 h-12 text-red-500 mb-3" />
+              <FontAwesomeIcon icon={faCircleExclamation} className="w-12 h-12 text-red-500 mb-3" />
               <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1">
                 Failed to load document
               </h3>
@@ -140,7 +142,7 @@ const DocViewer = ({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 dark:bg-[#1a1a20] hover:bg-gray-200 dark:hover:bg-[#27272a] text-gray-800 dark:text-gray-200 transition-colors border border-gray-200 dark:border-[#27272a]"
                   >
-                    <Github className="w-4 h-4" />
+                    <FontAwesomeIcon icon={faGithub} className="w-4 h-4" />
                     <span>Open in GitHub</span>
                   </a>
                 )}

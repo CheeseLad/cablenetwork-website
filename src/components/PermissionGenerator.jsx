@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const PermissionGenerator = () => {
@@ -168,7 +169,7 @@ const PermissionGenerator = () => {
                 className="absolute top-2 right-2 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                 onClick={copyToClipboard}
               >
-                {copied ? <Check size={20} /> : <Copy size={20} />}
+                {copied ? <FontAwesomeIcon icon={faCheck} className="w-5 h-5" /> : <FontAwesomeIcon icon={faCopy} className="w-5 h-5" />}
               </button>
             </div>
           </div>

@@ -1,12 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { useTable, useSortBy, useGlobalFilter } from 'react-table';
+import React, { useState, useEffect, useMemo } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const COLUMNS = [
+  { header: 'ID', accessor: 'Id' },
+  { header: 'Item Name', accessor: 'ItemName' },
+  { header: 'Selling Price', accessor: 'Selling' },
+  { header: 'Buying Price', accessor: 'Buying' },
+];
 
 const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
   return (
     <input
       value={globalFilter || ''}
-      onChange={(e) => setGlobalFilter(e.target.value || undefined)}
+      onChange={(e) => setGlobalFilter(e.target.value)}
       placeholder="Search items..."
       className="mb-4 p-2 border border-gray-300 dark:border-[#27272a] rounded bg-white dark:bg-[#1a1a20] text-gray-900 dark:text-[#fafafa] focus:outline-none"
     />
@@ -24,7 +32,9 @@ const ItemTable = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`https://cablenetwork-api.jakefarrell.ie/api/items?sortBy=${sortBy}&sortOrder=${sortOrder}&search=${globalFilter}`);
+        const response = await fetch(
+          `https://cablenetwork-api.jakefarrell.ie/api/items?sortBy=${sortBy}&sortOrder=${sortOrder}&search=${globalFilter}`
+        );
         const result = await response.json();
         setData(Array.isArray(result) ? result : []);
         setLoading(false);
@@ -37,33 +47,29 @@ const ItemTable = () => {
     fetchData();
   }, [sortBy, sortOrder, globalFilter]);
 
-  const columns = React.useMemo(
-    () => [
-      {
-        Header: 'ID',
-        accessor: 'Id',
-      },
-      {
-        Header: 'Item Name',
-        accessor: 'ItemName',
-      },
-      {
-        Header: 'Selling Price',
-        accessor: 'Selling',
-      },
-      {
-        Header: 'Buying Price',
-        accessor: 'Buying',
-      },
-    ],
-    []
-  );
+  const handleSort = (accessor) => {
+    if (sortBy === accessor) {
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(accessor);
+      setSortOrder('asc');
+    }
+  };
 
-  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } = useTable(
-    { columns, data },
-    useGlobalFilter,
-    useSortBy
-  );
+  const sortedData = useMemo(() => {
+    return [...data].sort((a, b) => {
+      const aVal = a[sortBy];
+      const bVal = b[sortBy];
+      if (aVal === bVal) return 0;
+      if (aVal == null) return 1;
+      if (bVal == null) return -1;
+      const cmp =
+        typeof aVal === 'number' && typeof bVal === 'number'
+          ? aVal - bVal
+          : String(aVal).localeCompare(String(bVal), undefined, { numeric: true });
+      return sortOrder === 'asc' ? cmp : -cmp;
+    });
+  }, [data, sortBy, sortOrder]);
 
   if (loading) {
     return <div className="text-center py-10 text-gray-800 dark:text-[#fafafa]">Loading...</div>;
@@ -76,37 +82,43 @@ const ItemTable = () => {
         <div className="overflow-x-auto">
           <GlobalFilter globalFilter={globalFilter} setGlobalFilter={setGlobalFilter} />
           <div className="border border-gray-300 dark:border-[#27272a] rounded-lg shadow-lg">
-            <table {...getTableProps()} className="min-w-full bg-white dark:bg-[#131316] border border-gray-200 dark:border-[#27272a]">
+            <table className="min-w-full bg-white dark:bg-[#131316] border border-gray-200 dark:border-[#27272a]">
               <thead>
-                {headerGroups.map(headerGroup => (
-                  <tr {...headerGroup.getHeaderGroupProps()} className="border-b border-gray-200 dark:border-[#27272a] dark:bg-[#1a1a20]">
-                    {headerGroup.headers.map(column => (
-                      <th
-                        {...column.getHeaderProps(column.getSortByToggleProps())}
-                        className="p-2 text-left cursor-pointer text-gray-800 dark:text-[#fafafa]"
-                      >
-                        {column.render('Header')}
-                        <span>
-                          {column.isSorted ? (column.isSortedDesc ? ' 🔽' : ' 🔼') : ''}
-                        </span>
-                      </th>
+                <tr className="border-b border-gray-200 dark:border-[#27272a] dark:bg-[#1a1a20]">
+                  {COLUMNS.map((column) => (
+                    <th
+                      key={column.accessor}
+                      onClick={() => handleSort(column.accessor)}
+                      className="p-2 text-left cursor-pointer text-gray-800 dark:text-[#fafafa]"
+                    >
+                      {column.header}
+                      <span className="ml-1.5 inline-block">
+                        {sortBy === column.accessor ? (
+                          <FontAwesomeIcon
+                            icon={sortOrder === 'desc' ? faSortDown : faSortUp}
+                            className="text-green-600 dark:text-green-400"
+                          />
+                        ) : (
+                          <FontAwesomeIcon icon={faSort} className="opacity-35" />
+                        )}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {sortedData.map((row, idx) => (
+                  <tr
+                    key={row.Id ?? idx}
+                    className="border-b border-gray-200 dark:border-[#27272a] dark:hover:bg-[#1a1a20]/60"
+                  >
+                    {COLUMNS.map((column) => (
+                      <td key={column.accessor} className="p-2 text-gray-800 dark:text-[#fafafa]">
+                        {row[column.accessor]}
+                      </td>
                     ))}
                   </tr>
                 ))}
-              </thead>
-              <tbody {...getTableBodyProps()}>
-                {rows.map(row => {
-                  prepareRow(row);
-                  return (
-                    <tr {...row.getRowProps()} className="border-b border-gray-200 dark:border-[#27272a] dark:hover:bg-[#1a1a20]/60">
-                      {row.cells.map(cell => (
-                        <td {...cell.getCellProps()} className="p-2 text-gray-800 dark:text-[#fafafa]">
-                          {cell.render('Cell')}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
               </tbody>
             </table>
           </div>
