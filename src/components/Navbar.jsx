@@ -165,22 +165,34 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="hidden lg:flex items-center space-x-1">
-            {navItems.map((item) => (
-              <NavItem
-                key={item.name}
-                item={item}
-                isMobile={false}
-                isActive={activeDropdown === item.name}
-                onDropdownToggle={handleDropdownToggle}
-                onDropdownEnter={handleDropdownEnter}
-                onDropdownLeave={handleDropdownLeave}
-                onCloseDropdown={closeDropdown}
-                onCloseMobileMenu={closeMobileMenu}
-              />
-            ))}
-            <div className="ml-3 pl-3 border-l border-gray-200 dark:border-[#27272a]">
-              <ThemeToggle />
-            </div>
+            {navItems.map((item, index) => {
+              const isFirstExternal = item.external && !navItems[index - 1]?.external;
+              return (
+                <React.Fragment key={item.name}>
+                  {isFirstExternal && (
+                    <span
+                      aria-hidden="true"
+                      className="h-9 mx-3 border-l border-gray-200 dark:border-[#27272a]"
+                    />
+                  )}
+                  <NavItem
+                    item={item}
+                    isMobile={false}
+                    isActive={activeDropdown === item.name}
+                    onDropdownToggle={handleDropdownToggle}
+                    onDropdownEnter={handleDropdownEnter}
+                    onDropdownLeave={handleDropdownLeave}
+                    onCloseDropdown={closeDropdown}
+                    onCloseMobileMenu={closeMobileMenu}
+                  />
+                </React.Fragment>
+              );
+            })}
+            <span
+              aria-hidden="true"
+              className="h-9 mx-3 border-l border-gray-200 dark:border-[#27272a]"
+            />
+            <ThemeToggle />
           </div>
           <div className="lg:hidden flex items-center space-x-2">
             <ThemeToggle />
