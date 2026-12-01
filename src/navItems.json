@@ -46,6 +46,11 @@
     "dropdown": false
   },
   {
+    "name": "Gallery",
+    "href": "/gallery",
+    "dropdown": false
+  },
+  {
     "name": "Donation Store",
     "href": "https://cable-network.tebex.store",
     "dropdown": false,

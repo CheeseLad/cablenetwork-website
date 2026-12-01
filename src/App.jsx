@@ -14,6 +14,8 @@ import PermissionGenerator from "./components/PermissionGenerator";
 import DocViewer from './components/DocViewer';
 import PageTitleUpdater from './components/PageTitleUpdater';
 //import ShopPageV2 from './components/ShopPageV2';
+import Gallery from './components/Gallery';
+// import ServerBanner from './components/ServerBanner';
 import { DOCS } from './config/docsConfig';
 
 function App() {
@@ -29,7 +31,7 @@ function App() {
                 <div>
                   <Navbar />
                   <HeroSection />
-                  {/*<ServerBanner />*/}
+                  {/* <ServerBanner /> */}
                   <StatsPage />
                   <LeaderboardPage />
                   <Footer />
@@ -210,6 +212,16 @@ function App() {
                       Return Home
                     </Link>
                   </div>
+                  <Footer />
+                </div>
+              }
+            />
+            <Route
+              path="/gallery"
+              element={
+                <div>
+                  <Navbar />
+                  <Gallery />
                   <Footer />
                 </div>
               }
