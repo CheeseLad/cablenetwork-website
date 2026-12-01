@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FaUser, FaServer, FaStar, FaDiscord } from 'react-icons/fa';
+import { API_URL } from '../config/api';
 
 const StatsPage = () => {
   const [activeUsers, setActiveUsers] = useState(0);
@@ -9,7 +10,7 @@ const StatsPage = () => {
   useEffect(() => {
     const fetchActiveUsers = async () => {
       try {
-        const response = await fetch('https://cablenetwork-api.jakefarrell.ie/api/active-users');
+        const response = await fetch(`${API_URL}/api/active-users`);
         const data = await response.json();
         setActiveUsers(data?.activeUsersCount ?? 0);
       } catch (error) {
@@ -19,7 +20,7 @@ const StatsPage = () => {
 
     const fetchTotalPlayTime = async () => {
       try {
-        const response = await fetch('https://cablenetwork-api.jakefarrell.ie/api/total-playtime');
+        const response = await fetch(`${API_URL}/api/total-playtime`);
         const data = await response.json();
         setTotalPlayTime(data?.totalPlayTime ?? 0);
       } catch (error) {

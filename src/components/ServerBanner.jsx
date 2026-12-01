@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config/api';
 
 const ServerBanner = () => {
   const [serverData, setServerData] = useState(null);
@@ -10,7 +11,7 @@ const ServerBanner = () => {
   useEffect(() => {
     const fetchServerData = async () => {
       try {
-        const response = await axios.get('https://cablenetwork-api.jakefarrell.ie/api/server');
+        const response = await axios.get(`${API_URL}/api/server`);
         const data = response.data;
 
         setServerData(data);

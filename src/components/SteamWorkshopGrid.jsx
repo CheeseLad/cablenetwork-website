@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { API_URL } from '../config/api';
 
 const SteamWorkshopGrid = () => {
   useDocumentTitle('Workshop Mods');
@@ -11,7 +12,7 @@ const SteamWorkshopGrid = () => {
   useEffect(() => {
     const fetchMods = async () => {
       try {
-        const response = await axios.get('https://cablenetwork-api.jakefarrell.ie/api/workshop-mods');
+        const response = await axios.get(`${API_URL}/api/workshop-mods`);
         setMods(response.data || []);
         setLoading(false);
       } catch (err) {

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { API_URL } from '../config/api';
 
 const COLUMNS = [
   { header: 'ID', accessor: 'Id' },
@@ -33,7 +34,7 @@ const ItemTable = () => {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          `https://cablenetwork-api.jakefarrell.ie/api/items?sortBy=${sortBy}&sortOrder=${sortOrder}&search=${globalFilter}`
+          `${API_URL}/api/items?sortBy=${sortBy}&sortOrder=${sortOrder}&search=${globalFilter}`
         );
         const result = await response.json();
         setData(Array.isArray(result) ? result : []);

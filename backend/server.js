@@ -12,6 +12,10 @@ const apiKey = process.env.STEAM_API_KEY;
 const collectionId = process.env.STEAM_WORKSHOP_COLLECTION_ID;
 const UapiKey = process.env.UNTURNED_API_KEY;
 const serverID = process.env.SERVER_ID;
+const pterodactylPanelUrl = (process.env.PTERODACTYL_PANEL_URL || 'https://control.modernhosting.com').replace(/\/+$/, '');
+const pterodactylServerId = process.env.PTERODACTYL_SERVER_ID || '0110abf0';
+const pterodactylApiKey = process.env.PTERODACTYL_API_KEY;
+const playtimeFilePath = process.env.PLAYTIME_FILE_PATH || '/Servers/unturned/Rocket/Plugins/CCRP Plugin/Data/Playtime.json';
 
 
 app.use(cors());
@@ -90,16 +94,16 @@ app.get('/', (req, res) => {
 
 app.get('/api/leaderboard', (req, res) => {
   const query = `
-    SELECT e.SteamID, e.Balance, m.CharacterName
-    FROM Economy e
-    JOIN Moderation_PlayerInfo m ON e.SteamID = m.PlayerID
+    SELECT e.SteamID, e.Balance, p.SteamName, p.AvatarIcon
+    FROM CCRP_Economy e
+    LEFT JOIN Crypto_PlayersData p ON e.SteamID = p.SteamID
     ORDER BY e.Balance DESC
     LIMIT 10;
   `;
 
-  db.query(query, (err, results) => {
+  itemShopDb.query(query, (err, results) => {
     if (err) {
-      console.error('Error fetching data:', err);
+      console.error('Error fetching leaderboard data:', err);
       res.status(500).json({ error: 'Database error' });
       return;
     }
@@ -109,11 +113,11 @@ app.get('/api/leaderboard', (req, res) => {
 
 app.get('/api/active-users', (req, res) => {
   const query = `
-    SELECT COUNT(*) AS activeUsersCount 
-    FROM Moderation_PlayerInfo;
+    SELECT COUNT(*) AS activeUsersCount
+    FROM CCRP_Economy;
   `;
 
-  db.query(query, (err, results) => {
+  itemShopDb.query(query, (err, results) => {
     if (err) {
       console.error('Error fetching active users count:', err);
       res.status(500).json({ error: 'Database error' });
@@ -123,20 +127,52 @@ app.get('/api/active-users', (req, res) => {
   });
 });
 
-app.get('/api/total-playtime', (req, res) => {
-  const query = `
-    SELECT SUM(PlayTime) AS totalPlayTime 
-    FROM Moderation_PlayerInfo;
-  `;
+let cachedTotalPlayTime = null;
+let cachedTotalPlayTimeAt = 0;
+const PLAYTIME_CACHE_TTL_MS = 60 * 1000;
 
-  db.query(query, (err, results) => {
-    if (err) {
-      console.error('Error fetching total playtime:', err);
-      res.status(500).json({ error: 'Database error' });
+app.get('/api/total-playtime', async (req, res) => {
+  if (cachedTotalPlayTime !== null && Date.now() - cachedTotalPlayTimeAt < PLAYTIME_CACHE_TTL_MS) {
+    res.json({ totalPlayTime: cachedTotalPlayTime });
+    return;
+  }
+
+  if (!pterodactylApiKey) {
+    console.error('PTERODACTYL_API_KEY is not configured.');
+    res.status(500).json({ error: 'Playtime API key is not configured' });
+    return;
+  }
+
+  try {
+    const response = await axios.get(
+      `${pterodactylPanelUrl}/api/client/servers/${pterodactylServerId}/files/contents`,
+      {
+        params: { file: playtimeFilePath },
+        headers: {
+          Authorization: `Bearer ${pterodactylApiKey}`,
+          Accept: 'application/json, text/plain, */*'
+        }
+      }
+    );
+
+    const players = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+    if (!Array.isArray(players)) {
+      throw new Error('Unexpected Playtime.json format');
+    }
+
+    const totalPlayTime = players.reduce((sum, player) => sum + (Number(player?.PlayTime) || 0), 0);
+    cachedTotalPlayTime = totalPlayTime;
+    cachedTotalPlayTimeAt = Date.now();
+
+    res.json({ totalPlayTime });
+  } catch (err) {
+    console.error('Error fetching total playtime from Playtime.json:', err.response?.data || err.message || err);
+    if (cachedTotalPlayTime !== null) {
+      res.json({ totalPlayTime: cachedTotalPlayTime });
       return;
     }
-    res.json({ totalPlayTime: results[0].totalPlayTime });
-  });
+    res.status(500).json({ error: 'Failed to fetch total playtime' });
+  }
 });
 
 const ALLOWED_ITEM_SORT_COLUMNS = ['Id', 'ItemName', 'Selling', 'Buying'];
