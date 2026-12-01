@@ -1,5 +1,5 @@
 # Use the official Node.js:lst runtime as a base image
-FROM node:21-alpine
+FROM node:26-alpine
 
 # Set the working directory in the container
 WORKDIR /app

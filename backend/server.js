@@ -28,6 +28,38 @@ const db = mysql.createPool({
   connectTimeout: 10000
 });
 
+const getItemShopDbConfig = () => {
+  const poolDefaults = {
+    waitForConnections: true,
+    connectionLimit: 100,
+    queueLimit: 0,
+    connectTimeout: 10000
+  };
+
+  if (process.env.ITEM_SHOP_DATABASE_URL) {
+    const parsedUrl = new URL(process.env.ITEM_SHOP_DATABASE_URL);
+    return {
+      ...poolDefaults,
+      host: parsedUrl.hostname,
+      port: parsedUrl.port ? Number(parsedUrl.port) : 3306,
+      user: decodeURIComponent(parsedUrl.username),
+      password: decodeURIComponent(parsedUrl.password),
+      database: parsedUrl.pathname.replace(/^\//, '')
+    };
+  }
+
+  return {
+    ...poolDefaults,
+    host: process.env.ITEM_SHOP_DATABASE_HOST,
+    port: process.env.ITEM_SHOP_DATABASE_PORT ? Number(process.env.ITEM_SHOP_DATABASE_PORT) : 3306,
+    user: process.env.ITEM_SHOP_DATABASE_USER,
+    password: process.env.ITEM_SHOP_DATABASE_PASSWORD,
+    database: process.env.ITEM_SHOP_DATABASE_NAME
+  };
+};
+
+const itemShopDb = mysql.createPool(getItemShopDbConfig());
+
 db.query('SELECT 1', (err) => {
   if (err) {
     console.error('MySQL connection test failed:', err.message || err);
@@ -38,6 +70,18 @@ db.query('SELECT 1', (err) => {
 
 db.on('error', (err) => {
   console.error('MySQL pool error:', err);
+});
+
+itemShopDb.query('SELECT 1', (err) => {
+  if (err) {
+    console.error('Item Shop MySQL connection test failed:', err.message || err);
+  } else {
+    console.log('Connected to Item Shop MySQL database via connection pool.');
+  }
+});
+
+itemShopDb.on('error', (err) => {
+  console.error('Item Shop MySQL pool error:', err);
 });
 
 app.get('/', (req, res) => {
@@ -95,16 +139,21 @@ app.get('/api/total-playtime', (req, res) => {
   });
 });
 
+const ALLOWED_ITEM_SORT_COLUMNS = ['Id', 'ItemName', 'Selling', 'Buying'];
+
 app.get('/api/items', (req, res) => {
   const { sortBy = 'Id', sortOrder = 'asc', search = '' } = req.query;
-  
+  const safeSortBy = ALLOWED_ITEM_SORT_COLUMNS.includes(sortBy) ? sortBy : 'Id';
+  const safeSortOrder = String(sortOrder).toLowerCase() === 'desc' ? 'DESC' : 'ASC';
+
   const query = `
-    SELECT * FROM ItemShop
+    SELECT Id, ItemName, Selling, Buying
+    FROM CCRP_ItemShop
     WHERE ItemName LIKE ?
-    ORDER BY ${sortBy} ${sortOrder}
+    ORDER BY \`${safeSortBy}\` ${safeSortOrder}
   `;
 
-  db.query(query, [`%${search}%`], (err, results) => {
+  itemShopDb.query(query, [`%${search}%`], (err, results) => {
     if (err) {
       console.error('Error fetching item shop data:', err);
       res.status(500).json({ error: 'Database error' });
