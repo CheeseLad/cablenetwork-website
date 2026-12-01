@@ -1,10 +1,10 @@
 import React from 'react';
 import SlickSlider from 'react-slick';
-import background1 from '../assets/background1.jpg';
-import background2 from '../assets/background2.jpg';
-import background3 from '../assets/background3.png';
 
 const Slider = SlickSlider?.default ?? SlickSlider;
+const background1 = '/backgrounds/background1.jpg';
+const background2 = '/backgrounds/background2.jpg';
+const background3 = '/backgrounds/background3.png';
 
 const HeroSection = () => {
   const backgroundSliderSettings = {

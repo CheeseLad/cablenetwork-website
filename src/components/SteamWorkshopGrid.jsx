@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import background1 from '../assets/background1.jpg';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const SteamWorkshopGrid = () => {
@@ -35,7 +34,10 @@ const SteamWorkshopGrid = () => {
 
   return (
     <div className="container mx-auto px-4 py-6 transition-colors duration-200">
-      <h1 className="text-3xl font-bold text-gray-800 dark:text-[#fafafa] mb-8 text-center">Server Workshop Mods</h1>
+        <div className="text-center mb-4">
+          <h1 className="text-4xl font-bold text-green-500 mb-2">Server Workshop Mods</h1>
+          <p className="text-xl text-gray-600 dark:text-[#a1a1aa]">Curious to know what mods we use? Check out the full list down below!</p>
+        </div>
       <div className="flex justify-center pb-4">
         <a
           href={`https://steamcommunity.com/sharedfiles/filedetails/?edit=true&id=3815472176`}
@@ -51,7 +53,7 @@ const SteamWorkshopGrid = () => {
         {mods.map((mod) => (
           <div key={mod.publishedfileid} className="bg-white dark:bg-[#131316] shadow-md rounded-lg overflow-hidden dark:border dark:border-[#27272a] flex flex-col">
             <img
-              src={mod.preview_url || background1}
+              src={mod.preview_url || '/backgrounds/background1.jpg'}
               alt={mod.title || 'No Title'}
               className="w-full h-48 object-cover"
             />

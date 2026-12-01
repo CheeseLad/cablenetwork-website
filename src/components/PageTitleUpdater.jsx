@@ -14,6 +14,7 @@ export const ROUTE_TITLES = {
   '/discord-rules': 'Discord Rules',
   '/bypasses': 'Bypasses Guide',
   '/staff': 'Staff',
+  '/gallery': 'Gallery',
 };
 
 const PageTitleUpdater = () => {

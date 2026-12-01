@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import logo from '../assets/logo.png';
 import navItems from '../navItems.json';
 import ThemeToggle from './ThemeToggle';
 
@@ -160,7 +159,7 @@ const Navbar = () => {
               }}
               className="flex items-center py-4 px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded"
             >
-              <img src={logo} alt="Logo" className="h-10 w-10 mr-2"/>
+              <img src="/logo512.png" alt="Logo" className="h-10 w-10 mr-2"/>
               <span className="font-semibold text-gray-500 dark:text-[#fafafa] text-lg whitespace-nowrap">Cable Creative Roleplay</span>
             </Link>
           </div>
