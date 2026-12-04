@@ -252,7 +252,15 @@ app.get('/api/server', async (req, res) => {
         score: data.score,
         rank: data.rank,
         map: data.map,
-        is_online: data.is_online
+        is_online: data.is_online,
+        uptime: data.uptime,
+        votes: data.votes,
+        version: data.version,
+        location: data.location,
+        favorited: data.favorited,
+        last_check: data.last_check,
+        last_online: data.last_online,
+        url: data.url
       });
     } else {
       res.status(404).json({ error: 'Server data not found.' });

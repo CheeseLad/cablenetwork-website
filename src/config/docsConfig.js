@@ -1,6 +1,63 @@
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main';
 const GITHUB_REPO_BASE = 'https://github.com/CheeseLad/cablenetwork-docs/blob/main';
 
+const createModIdDoc = (workshopId, slug, name) => ({
+  id: workshopId,
+  slug,
+  name,
+  title: `${name} - Mod IDs`,
+  description: `Unturned item, vehicle, and asset IDs for ${name} on Cable Creative Roleplay`,
+  path: `mod-ids/${slug}.md`,
+  docUrl: `${GITHUB_RAW_BASE}/mod-ids/${slug}.md`,
+  githubUrl: `${GITHUB_REPO_BASE}/mod-ids/${slug}.md`,
+  workshopUrl: `https://steamcommunity.com/sharedfiles/filedetails/?id=${workshopId}`
+});
+
+export const MOD_ID_DOCS = {
+  '3841165877': createModIdDoc('3841165877', 'ccrp-washington-map', 'CCRP Washington Map [2026]'),
+  '1717095606': createModIdDoc('1717095606', 'creator-tools', 'Creator Tools'),
+  '3587307200': createModIdDoc('3587307200', 'furniture-mod', 'Furniture Mod'),
+  '2219704835': createModIdDoc('2219704835', 'furniture-reupload', 'Furniture Reupload'),
+  '3766104126': createModIdDoc('3766104126', 'gotti-x-vesyn-money-pack', 'Gotti X Vesyn Money Pack'),
+  '1889266126': createModIdDoc('1889266126', 'invisible-backpack-mod', 'Invisible Backpack Mod'),
+  '2847551833': createModIdDoc('2847551833', 'modern-weapons-armory-3-0', '[Poland Update 3.7.1]Modern Weapons Armory 3.0'),
+  '1232252658': createModIdDoc('1232252658', 'more-farming-mod', 'More Farming Mod'),
+  '3829352782': createModIdDoc('3829352782', 'multiple-structure-re-upload', 'Multiple Structure Re-Upload'),
+  '3826186570': createModIdDoc('3826186570', 'multis-food-re-upload', "Multi's Food Re-Upload"),
+  '2261423341': createModIdDoc('2261423341', 'nylexs-liferp-content', "Nylex's LifeRP Content"),
+  '3823175498': createModIdDoc('3823175498', 'ogndrugs-re-upload', 'OGNDrugs Re-Upload'),
+  '3364119515': createModIdDoc('3364119515', 'origami-motors', 'Origami Motors'),
+  '2155617699': createModIdDoc('2155617699', 'rantzzzs-suit-mod', "RantzZz's Suit Mod [3.28+]"),
+  '3567498057': createModIdDoc('3567498057', 'simple-vehicles', 'Simple Vehicles [Update 3 Out now!]'),
+  '2069342497': createModIdDoc('2069342497', 'survivors-expansion', "Survivor's Expansion"),
+  '3234810123': createModIdDoc('3234810123', 'the-traffic-cone-mod', 'The Traffic Cone Mod'),
+  '3392401253': createModIdDoc('3392401253', 'turtles-storages', "Turtle's Storages (Safes, Chests, Lockers)"),
+  '2733414838': createModIdDoc('2733414838', 'tyrants-camping-mod', "Tyrant's Camping mod"),
+  '3848934288': createModIdDoc('3848934288', 'uvantage-furniture', 'UVantage Furniture'),
+  '2972744435': createModIdDoc('2972744435', 'vanilla-architecture-by-jp-beta', 'Vanilla Architecture by Jp BETA'),
+  '2365700338': createModIdDoc('2365700338', 'vanilla-vehicles-2-r', 'Vanilla Vehicles 2 R.'),
+  '3763565629': createModIdDoc('3763565629', 've-clothing-more', 'VE Clothing +More'),
+  '2528363491': createModIdDoc('2528363491', 'wind-vehicles', 'Wind Vehicles')
+};
+
+const MOD_ID_SLUG_ALIASES = {
+  'vanilla-architecture-by-jp': '2972744435'
+};
+
+const MOD_ID_DOCS_BY_SLUG = Object.values(MOD_ID_DOCS).reduce((acc, doc) => {
+  acc[doc.slug] = doc;
+  return acc;
+}, {});
+
+export function getModIdDoc(identifier) {
+  if (!identifier) return null;
+  const key = String(identifier).trim().toLowerCase().replace(/\.md$/, '');
+  if (MOD_ID_DOCS[key]) return MOD_ID_DOCS[key];
+  if (MOD_ID_DOCS_BY_SLUG[key]) return MOD_ID_DOCS_BY_SLUG[key];
+  if (MOD_ID_SLUG_ALIASES[key]) return MOD_ID_DOCS[MOD_ID_SLUG_ALIASES[key]];
+  return null;
+}
+
 export const DOCS = {
   commands: {
     id: 'commands',
@@ -57,6 +114,14 @@ export const DOCS = {
     path: 'crp-info/crypto-guide.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/crypto-guide.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/crypto-guide.md`
+  },
+  modIdsList: {
+    id: 'mod-ids-list',
+    title: 'Mod IDs List',
+    description: 'List of all IDs from the workshop mods used on Cable Network servers',
+    path: 'crp-info/mod-ids-list.md',
+    docUrl: `${GITHUB_RAW_BASE}/crp-info/mod-ids-list.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/crp-info/mod-ids-list.md`
   }
 };
 

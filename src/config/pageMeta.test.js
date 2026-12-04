@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { ROUTE_META, getPageMeta, SITE_URL } from './pageMeta';
+import { MOD_ID_DOCS, getModIdDoc } from './docsConfig';
 
 describe('pageMeta', () => {
   test('returns home metadata for root route', () => {
@@ -23,6 +24,23 @@ describe('pageMeta', () => {
     expect(ROUTE_META['/crypto-guide']).toBeDefined();
     expect(getPageMeta('/economy-guide').ogTitle).toBe('Economy Guide | Cable Creative Roleplay');
     expect(getPageMeta('/crypto-guide').ogTitle).toBe('Cryptocurrency Guide | Cable Creative Roleplay');
+  });
+
+  test('includes mod-ids routes for every configured workshop mod document', () => {
+    const modDocs = Object.values(MOD_ID_DOCS);
+    expect(modDocs.length).toBe(24);
+
+    for (const doc of modDocs) {
+      const route = `/mod-ids/${doc.id}`;
+      expect(ROUTE_META[route]).toBeDefined();
+      expect(getPageMeta(route).fullTitle).toBe(`${doc.title} | Cable Creative Roleplay`);
+      expect(getModIdDoc(doc.id)).toEqual(doc);
+      expect(getModIdDoc(doc.slug)).toEqual(doc);
+    }
+
+    expect(getPageMeta('/mod-ids/vanilla-architecture-by-jp').fullTitle).toBe(
+      'Vanilla Architecture by Jp BETA - Mod IDs | Cable Creative Roleplay'
+    );
   });
 
   test('returns 404 metadata for unknown routes', () => {

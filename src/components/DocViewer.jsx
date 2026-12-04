@@ -123,29 +123,17 @@ const DocViewer = ({
           ) : error ? (
             <div className="py-12 flex flex-col items-center justify-center text-center max-w-md mx-auto">
               <FontAwesomeIcon icon={faCircleExclamation} className="w-12 h-12 text-red-500 mb-3" />
-              <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1">
+              <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-6">
                 Failed to load document
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{error}</p>
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => fetchDoc(true)}
-                  className="px-4 py-2 text-sm font-semibold rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors"
+                  className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 cursor-pointer"
                 >
                   Try Again
                 </button>
-                {viewUrl && (
-                  <a
-                    href={viewUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 dark:bg-[#1a1a20] hover:bg-gray-200 dark:hover:bg-[#27272a] text-gray-800 dark:text-gray-200 transition-colors border border-gray-200 dark:border-[#27272a]"
-                  >
-                    <FontAwesomeIcon icon={faGithub} className="w-4 h-4" />
-                    <span>Open in GitHub</span>
-                  </a>
-                )}
               </div>
             </div>
           ) : (

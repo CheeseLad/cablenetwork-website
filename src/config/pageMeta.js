@@ -1,4 +1,4 @@
-import { DOCS } from './docsConfig.js';
+import { DOCS, MOD_ID_DOCS, getModIdDoc } from './docsConfig.js';
 
 export const SITE_NAME = 'Cable Creative Roleplay';
 export const SITE_URL = 'https://cablenetwork.online';
@@ -72,6 +72,15 @@ export const ROUTE_META = {
     title: DOCS.cryptoGuide.title,
     description: DOCS.cryptoGuide.description,
   },
+  ...Object.fromEntries(
+    Object.values(MOD_ID_DOCS).map((doc) => [
+      `/mod-ids/${doc.id}`,
+      {
+        title: doc.title,
+        description: doc.description,
+      },
+    ])
+  ),
 };
 
 export function normalizeRoutePath(pathname = '/') {
@@ -87,7 +96,18 @@ export function formatPageTitle(title) {
 
 export function getPageMeta(pathname = '/') {
   const normalizedPath = normalizeRoutePath(pathname);
-  const entry = ROUTE_META[normalizedPath];
+  let entry = ROUTE_META[normalizedPath];
+
+  if (!entry && normalizedPath.startsWith('/mod-ids/')) {
+    const modIdentifier = normalizedPath.slice('/mod-ids/'.length);
+    const modDoc = getModIdDoc(modIdentifier);
+    if (modDoc) {
+      entry = {
+        title: modDoc.title,
+        description: modDoc.description,
+      };
+    }
+  }
 
   if (!entry) {
     const notFoundTitle = formatPageTitle('Page Not Found');

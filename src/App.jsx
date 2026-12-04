@@ -12,6 +12,7 @@ import ItemTable from "./components/ItemTable";
 //import ShopPage from "./components/ShopPage";
 import PermissionGenerator from "./components/PermissionGenerator";
 import DocViewer from './components/DocViewer';
+import ModIdsDocPage from './components/ModIdsDocPage';
 import PageTitleUpdater from './components/PageTitleUpdater';
 //import ShopPageV2 from './components/ShopPageV2';
 import Gallery from './components/Gallery';
@@ -139,6 +140,16 @@ function App() {
               }
             />
             <Route
+              path="/mod-ids/:modId"
+              element={
+                <div>
+                  <Navbar />
+                  <ModIdsDocPage />
+                  <Footer />
+                </div>
+              }
+            />
+            <Route
               path="/server-rules"
               element={
                 <div>
@@ -251,6 +262,21 @@ function App() {
                     description={DOCS.cryptoGuide.description}
                     docUrl={DOCS.cryptoGuide.docUrl}
                     githubUrl={DOCS.cryptoGuide.githubUrl}
+                  />
+                  <Footer />
+                </div>
+              }
+            />
+            <Route 
+              path="/mod-ids-list"
+              element={
+                <div>
+                  <Navbar />
+                  <DocViewer
+                    title={DOCS.modIdsList.title}
+                    description={DOCS.modIdsList.description}
+                    docUrl={DOCS.modIdsList.docUrl}
+                    githubUrl={DOCS.modIdsList.githubUrl}
                   />
                   <Footer />
                 </div>

@@ -17,12 +17,12 @@ const Footer = () => {
           </p>
           <p className="text-gray-500 dark:text-[#a1a1aa]">
             Made with ❤️ by <a 
-              href="https://jakefarrell.ie" 
-              aria-label="Jake Farrell's Personal Website" 
+              href="https://github.com/CheeseLad" 
+              aria-label="CheeseLad's GitHub Profile" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="hover:text-green-500 hover:shadow-green-500 text-gray-800 dark:text-white"
-            >Jake Farrell</a>
+            >CheeseLad</a>
           </p>
         </div>
         <div className="flex justify-center space-x-6">
@@ -54,7 +54,7 @@ const Footer = () => {
             <FontAwesomeIcon icon={faSteam} />
           </a>
           <a
-            href="steam://rungameid/304930//+connect%2078.108.218.150:27017"
+            href="steam://connect/78.108.218.150:27017"
             aria-label="Connect to Unturned Server"
             className="text-2xl text-green-500 hover:text-green-600 dark:hover:text-green-400 transition duration-300"
             target="_blank"

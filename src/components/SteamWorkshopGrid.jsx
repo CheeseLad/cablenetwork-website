@@ -71,12 +71,20 @@ const SteamWorkshopGrid = () => {
               </div> */}
               <div className="mt-auto pt-4 flex justify-center">
                 <a
+                  href={`/mod-ids/${mod.publishedfileid}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 mx-2"
+                >
+                  View Mod IDs
+                </a>
+                <a
                   href={`https://steamcommunity.com/sharedfiles/filedetails/?id=${mod.publishedfileid}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700"
                 >
-                  View Workshop Page
+                  Visit Workshop Page
                 </a>
               </div>
             </div>
