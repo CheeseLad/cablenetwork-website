@@ -1,48 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.cablenetwork.xyz/</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/economy</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/economy</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/permission-generator</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/economy-guide</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://cablenetwork.online/crypto-guide</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://cablenetwork.online/server-rules</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://cablenetwork.online/discord-rules</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/commands</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/commands</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://cablenetwork.online/bypasses</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/mods</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/donation-info</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cablenetwork.online/mods</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cablenetwork.online/workshop</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/workshop</loc>
-    <lastmod>2024-09-01</lastmod>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://www.cablenetwork.xyz/server-rules</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/permission-generator</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/discord-rules</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/staff</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.cablenetwork.xyz/staff</loc>
-    <lastmod>2024-09-01</lastmod>
+    <loc>https://cablenetwork.online/gallery</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
 </urlset>

@@ -29,9 +29,9 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cablenetwork-website-frontend.entrypoints=https"
-      - "traefik.http.routers.cablenetwork-website-frontend.rule=Host(`www.cablenetwork.xyz`)"
+      - "traefik.http.routers.cablenetwork-website-frontend.rule=Host(`www.cablenetwork.online`)"
       - "traefik.http.routers.cablenetwork-website-frontend-base-url.entrypoints=https"
-      - "traefik.http.routers.cablenetwork-website-frontend-base-url.rule=Host(`cablenetwork.xyz`)"
+      - "traefik.http.routers.cablenetwork-website-frontend-base-url.rule=Host(`cablenetwork.online`)"
 
 networks:
   default:
