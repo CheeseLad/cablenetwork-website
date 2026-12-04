@@ -98,7 +98,7 @@ app.get('/api/leaderboard', (req, res) => {
     FROM CCRP_Economy e
     LEFT JOIN Crypto_PlayersData p ON e.SteamID = p.SteamID
     ORDER BY e.Balance DESC
-    LIMIT 10;
+    LIMIT 12;
   `;
 
   itemShopDb.query(query, (err, results) => {
