@@ -42,6 +42,22 @@ export const DOCS = {
     docUrl: `${GITHUB_RAW_BASE}/crp-info/donation-info.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/donation-info.md`
   },
+  economyGuide: {
+    id: 'economy-guide',
+    title: 'Economy Guide',
+    description: 'Guide to the in-game economy for Cable Network servers',
+    path: 'crp-info/economy-guide.md',
+    docUrl: `${GITHUB_RAW_BASE}/crp-info/economy-guide.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/crp-info/economy-guide.md`
+  },
+  cryptoGuide: {
+    id: 'crypto-guide',
+    title: 'Cryptocurrency Guide',
+    description: 'Guide to the in-game cryptocurrency system for Cable Network servers',
+    path: 'crp-info/crypto-guide.md',
+    docUrl: `${GITHUB_RAW_BASE}/crp-info/crypto-guide.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/crp-info/crypto-guide.md`
+  }
 };
 
 // Backwards-compatibility alias

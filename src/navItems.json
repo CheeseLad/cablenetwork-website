@@ -9,6 +9,14 @@
     "dropdown": true,
     "items": [
       {
+        "name": "Economy Guide",
+        "href": "/economy-guide"
+      },
+      {
+        "name": "Crypto Guide",
+        "href": "/crypto-guide"
+      },
+      {
         "name": "Server Rules",
         "href": "/server-rules"
       },

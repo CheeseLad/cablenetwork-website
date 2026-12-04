@@ -226,6 +226,36 @@ function App() {
                 </div>
               }
             />
+            <Route 
+              path="/economy-guide"
+              element={
+                <div>
+                  <Navbar />
+                  <DocViewer
+                    title={DOCS.economyGuide.title}
+                    description={DOCS.economyGuide.description}
+                    docUrl={DOCS.economyGuide.docUrl}
+                    githubUrl={DOCS.economyGuide.githubUrl}
+                  />
+                  <Footer />
+                </div>
+              }
+            />
+            <Route 
+              path="/crypto-guide"
+              element={
+                <div>
+                  <Navbar />
+                  <DocViewer
+                    title={DOCS.cryptoGuide.title}
+                    description={DOCS.cryptoGuide.description}
+                    docUrl={DOCS.cryptoGuide.docUrl}
+                    githubUrl={DOCS.cryptoGuide.githubUrl}
+                  />
+                  <Footer />
+                </div>
+              }
+            />
           </Routes>
         </div>
       </Router>
