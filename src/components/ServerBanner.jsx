@@ -55,14 +55,14 @@ const ServerBanner = () => {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-xl border border-gray-200 dark:border-[#27272a] transition-colors duration-200 flex items-center justify-center text-center">
+      <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-6xl 2xl:max-w-xl dark:border dark:border-[#27272a] transition-colors duration-200 flex items-center justify-center text-center">
         <p className="text-lg text-gray-700 dark:text-[#a1a1aa]">Loading...</p>
       </div>
     );
   }
   if (error) {
     return (
-      <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-xl border border-gray-200 dark:border-[#27272a] transition-colors duration-200 flex items-center justify-center text-center">
+      <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-6xl 2xl:max-w-xl dark:border dark:border-[#27272a] transition-colors duration-200 flex items-center justify-center text-center">
         <p className="text-lg text-red-500 dark:text-red-400">{error}</p>
       </div>
     );
@@ -96,7 +96,7 @@ const ServerBanner = () => {
       : null;
 
   return (
-    <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-xl dark:border dark:border-[#27272a] transition-colors duration-200 flex flex-col">
+    <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-6xl 2xl:max-w-xl dark:border dark:border-[#27272a] transition-colors duration-200 flex flex-col">
       <div className="flex items-center justify-between gap-4 mb-4">
         <h2 className="text-4xl font-bold">Server Status</h2>
         <div className="flex items-center gap-2 shrink-0">
