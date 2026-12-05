@@ -1,14 +1,20 @@
+require('dotenv').config();
+
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
 const axios = require('axios');
 const { InMemoryCache } = require('./cache');
-
-require('dotenv').config(); 
+const { logger, createRequestLogger } = require('./logger');
 
 const app = express();
 const CACHE_TTL_MS = 30 * 1000;
-const apiCache = new InMemoryCache({ ttlMs: CACHE_TTL_MS, maxEntries: 500, cleanupIntervalMs: CACHE_TTL_MS });
+const apiCache = new InMemoryCache({
+  ttlMs: CACHE_TTL_MS,
+  maxEntries: 500,
+  cleanupIntervalMs: CACHE_TTL_MS,
+  logger: logger.child({ component: 'cache' })
+});
 
 const port = 5000;
 const apiKey = process.env.STEAM_API_KEY;
@@ -23,6 +29,7 @@ const playtimeFilePath = process.env.PLAYTIME_FILE_PATH || '/Servers/unturned/Ro
 
 app.use(cors());
 app.use(express.json());
+app.use(createRequestLogger(logger));
 
 const db = mysql.createPool({
   host: process.env.UNTURNED_SERVER_DATABASE_HOST,
@@ -69,26 +76,26 @@ const itemShopDb = mysql.createPool(getItemShopDbConfig());
 
 db.query('SELECT 1', (err) => {
   if (err) {
-    console.error('MySQL connection test failed:', err.message || err);
+    logger.error('MySQL connection test failed', { db: 'unturned', err });
   } else {
-    console.log('Connected to MySQL database via connection pool.');
+    logger.info('Connected to MySQL database via connection pool', { db: 'unturned' });
   }
 });
 
 db.on('error', (err) => {
-  console.error('MySQL pool error:', err);
+  logger.error('MySQL pool error', { db: 'unturned', err });
 });
 
 itemShopDb.query('SELECT 1', (err) => {
   if (err) {
-    console.error('Item Shop MySQL connection test failed:', err.message || err);
+    logger.error('Item Shop MySQL connection test failed', { db: 'itemShop', err });
   } else {
-    console.log('Connected to Item Shop MySQL database via connection pool.');
+    logger.info('Connected to Item Shop MySQL database via connection pool', { db: 'itemShop' });
   }
 });
 
 itemShopDb.on('error', (err) => {
-  console.error('Item Shop MySQL pool error:', err);
+  logger.error('Item Shop MySQL pool error', { db: 'itemShop', err });
 });
 
 const queryPool = (pool, sql, params = []) =>
@@ -119,7 +126,7 @@ app.get('/api/leaderboard', async (req, res) => {
     const results = await apiCache.getOrSet('leaderboard', () => queryPool(itemShopDb, query));
     res.json(results);
   } catch (err) {
-    console.error('Error fetching leaderboard data:', err);
+    logger.error('Error fetching leaderboard data', { requestId: req.requestId, err });
     res.status(500).json({ error: 'Database error' });
   }
 });
@@ -137,14 +144,14 @@ app.get('/api/active-users', async (req, res) => {
     });
     res.json(data);
   } catch (err) {
-    console.error('Error fetching active users count:', err);
+    logger.error('Error fetching active users count', { requestId: req.requestId, err });
     res.status(500).json({ error: 'Database error' });
   }
 });
 
 app.get('/api/total-playtime', async (req, res) => {
   if (!pterodactylApiKey) {
-    console.error('PTERODACTYL_API_KEY is not configured.');
+    logger.error('PTERODACTYL_API_KEY is not configured', { requestId: req.requestId });
     res.status(500).json({ error: 'Playtime API key is not configured' });
     return;
   }
@@ -173,7 +180,7 @@ app.get('/api/total-playtime', async (req, res) => {
           const totalPlayTime = players.reduce((sum, player) => sum + (Number(player?.PlayTime) || 0), 0);
           return { totalPlayTime };
         } catch (err) {
-          console.error('Error fetching total playtime from Playtime.json:', err.response?.data || err.message || err);
+          logger.error('Error fetching total playtime from Playtime.json', { requestId: req.requestId, err });
           throw err;
         }
       },
@@ -230,7 +237,7 @@ app.get('/api/items', async (req, res) => {
 
     res.json(filtered);
   } catch (err) {
-    console.error('Error fetching item shop data:', err);
+    logger.error('Error fetching item shop data', { requestId: req.requestId, err });
     res.status(500).json({ error: 'Database error' });
   }
 });
@@ -268,7 +275,7 @@ app.get('/api/workshop-mods', async (req, res) => {
 
     res.json(mods);
   } catch (error) {
-    console.error('Error fetching workshop mods:', error);
+    logger.error('Error fetching workshop mods', { requestId: req.requestId, err: error });
     res.status(500).json({ error: 'Failed to fetch workshop mods' });
   }
 });
@@ -310,13 +317,43 @@ app.get('/api/server', async (req, res) => {
     res.json(serverData);
   } catch (error) {
     if (error.statusCode === 404) {
+      logger.warn('Unturned server data not found', { requestId: req.requestId, serverID });
       res.status(404).json({ error: 'Server data not found.' });
       return;
     }
+    logger.error('Error fetching server data', { requestId: req.requestId, err: error });
     res.status(500).json({ error: 'Failed to fetch server data.' });
   }
 });
 
+app.use((err, req, res, next) => {
+  logger.error('Unhandled Express error', {
+    requestId: req.requestId,
+    method: req.method,
+    path: req.originalUrl || req.url,
+    err
+  });
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled promise rejection', { err: reason });
+});
+
+process.on('uncaughtException', (err) => {
+  logger.error('Uncaught exception', { err });
+  process.exit(1);
+});
+
 app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+  logger.info('Server started', {
+    port,
+    cacheTtlMs: CACHE_TTL_MS,
+    logLevel: logger.level,
+    logFormat: logger.format
+  });
 });

@@ -1,7 +1,15 @@
+const noopLogger = {
+  debug() {},
+  info() {},
+  warn() {},
+  error() {}
+};
+
 class InMemoryCache {
-  constructor({ ttlMs = 60 * 1000, maxEntries = 500, cleanupIntervalMs = 60 * 1000 } = {}) {
+  constructor({ ttlMs = 60 * 1000, maxEntries = 500, cleanupIntervalMs = 60 * 1000, logger = noopLogger } = {}) {
     this.ttlMs = ttlMs;
     this.maxEntries = maxEntries;
+    this.logger = logger || noopLogger;
     this.store = new Map();
     this.inFlight = new Map();
 
@@ -47,13 +55,18 @@ class InMemoryCache {
 
     const cached = this.store.get(key);
     if (cached && now < cached.expiresAt) {
+      this.logger.debug('Cache hit', { key, ttlRemainingMs: cached.expiresAt - now });
       return Promise.resolve(cached.value);
     }
 
     const existingPromise = this.inFlight.get(key);
     if (existingPromise) {
+      this.logger.debug('Cache request coalesced', { key });
       return existingPromise;
     }
+
+    const fetchStartedAt = Date.now();
+    this.logger.debug('Cache miss, fetching fresh data', { key });
 
     // Use Promise.resolve().then(...) so fetcher() and finally() never execute
     // synchronously before this.inFlight.set(key, fetchPromise) is registered.
@@ -75,10 +88,21 @@ class InMemoryCache {
             keepStale: fallbackToStale
           });
 
+          this.logger.debug('Cache populated', {
+            key,
+            durationMs: completedAt - fetchStartedAt,
+            ttlMs
+          });
+
           return value;
         },
         (err) => {
           if (fallbackToStale && cached) {
+            this.logger.warn('Cache refresh failed; serving stale value', {
+              key,
+              staleAgeMs: Date.now() - cached.expiresAt,
+              err
+            });
             return cached.value;
           }
           throw err;
