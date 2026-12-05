@@ -31,29 +31,40 @@ app.use(cors());
 app.use(express.json());
 app.use(createRequestLogger(logger));
 
+const DB_QUERY_TIMEOUT_MS = 10000;
+const MYSQL_POOL_DEFAULTS = {
+  waitForConnections: true,
+  connectionLimit: 100,
+  maxIdle: 10,
+  idleTimeout: 60000,
+  queueLimit: 0,
+  connectTimeout: 10000,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000
+};
+
+const TRANSIENT_DB_ERROR_CODES = new Set([
+  'PROTOCOL_CONNECTION_LOST',
+  'PROTOCOL_SEQUENCE_TIMEOUT',
+  'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR',
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'EPIPE'
+]);
+
 const db = mysql.createPool({
+  ...MYSQL_POOL_DEFAULTS,
   host: process.env.UNTURNED_SERVER_DATABASE_HOST,
   user: process.env.UNTURNED_SERVER_DATABASE_USER,
   password: process.env.UNTURNED_SERVER_DATABASE_PASSWORD,
-  database: process.env.UNTURNED_SERVER_DATABASE_NAME,
-  waitForConnections: true,
-  connectionLimit: 100,
-  queueLimit: 0,
-  connectTimeout: 10000
+  database: process.env.UNTURNED_SERVER_DATABASE_NAME
 });
 
 const getItemShopDbConfig = () => {
-  const poolDefaults = {
-    waitForConnections: true,
-    connectionLimit: 100,
-    queueLimit: 0,
-    connectTimeout: 10000
-  };
-
   if (process.env.ITEM_SHOP_DATABASE_URL) {
     const parsedUrl = new URL(process.env.ITEM_SHOP_DATABASE_URL);
     return {
-      ...poolDefaults,
+      ...MYSQL_POOL_DEFAULTS,
       host: parsedUrl.hostname,
       port: parsedUrl.port ? Number(parsedUrl.port) : 3306,
       user: decodeURIComponent(parsedUrl.username),
@@ -63,7 +74,7 @@ const getItemShopDbConfig = () => {
   }
 
   return {
-    ...poolDefaults,
+    ...MYSQL_POOL_DEFAULTS,
     host: process.env.ITEM_SHOP_DATABASE_HOST,
     port: process.env.ITEM_SHOP_DATABASE_PORT ? Number(process.env.ITEM_SHOP_DATABASE_PORT) : 3306,
     user: process.env.ITEM_SHOP_DATABASE_USER,
@@ -98,9 +109,9 @@ itemShopDb.on('error', (err) => {
   logger.error('Item Shop MySQL pool error', { db: 'itemShop', err });
 });
 
-const queryPool = (pool, sql, params = []) =>
+const executePoolQuery = (pool, sql, params = [], timeout = DB_QUERY_TIMEOUT_MS) =>
   new Promise((resolve, reject) => {
-    pool.query(sql, params, (err, results) => {
+    pool.query({ sql, values: params, timeout }, (err, results) => {
       if (err) {
         reject(err);
         return;
@@ -108,6 +119,21 @@ const queryPool = (pool, sql, params = []) =>
       resolve(results);
     });
   });
+
+const queryPool = async (pool, sql, params = [], { retries = 1, timeout = DB_QUERY_TIMEOUT_MS } = {}) => {
+  try {
+    return await executePoolQuery(pool, sql, params, timeout);
+  } catch (err) {
+    if (retries > 0 && TRANSIENT_DB_ERROR_CODES.has(err?.code)) {
+      logger.warn('Transient MySQL error, retrying query once', {
+        code: err.code,
+        message: err.message
+      });
+      return executePoolQuery(pool, sql, params, timeout);
+    }
+    throw err;
+  }
+};
 
 app.get('/', (req, res) => {
   res.send('Cable Network Website API');
@@ -123,7 +149,11 @@ app.get('/api/leaderboard', async (req, res) => {
   `;
 
   try {
-    const results = await apiCache.getOrSet('leaderboard', () => queryPool(itemShopDb, query));
+    const results = await apiCache.getOrSet(
+      'leaderboard',
+      () => queryPool(itemShopDb, query),
+      { fallbackToStale: true }
+    );
     res.json(results);
   } catch (err) {
     logger.error('Error fetching leaderboard data', { requestId: req.requestId, err });
@@ -138,10 +168,14 @@ app.get('/api/active-users', async (req, res) => {
   `;
 
   try {
-    const data = await apiCache.getOrSet('active-users', async () => {
-      const results = await queryPool(itemShopDb, query);
-      return { activeUsersCount: results[0].activeUsersCount };
-    });
+    const data = await apiCache.getOrSet(
+      'active-users',
+      async () => {
+        const results = await queryPool(itemShopDb, query);
+        return { activeUsersCount: results[0].activeUsersCount };
+      },
+      { fallbackToStale: true }
+    );
     res.json(data);
   } catch (err) {
     logger.error('Error fetching active users count', { requestId: req.requestId, err });
@@ -208,7 +242,11 @@ app.get('/api/items', async (req, res) => {
   `;
 
   try {
-    const allItems = await apiCache.getOrSet('items', () => queryPool(itemShopDb, query));
+    const allItems = await apiCache.getOrSet(
+      'items',
+      () => queryPool(itemShopDb, query),
+      { fallbackToStale: true }
+    );
 
     const filtered = normalizedSearch
       ? allItems.filter((item) => String(item.ItemName ?? '').toLowerCase().includes(normalizedSearch))

@@ -199,6 +199,20 @@ function createRequestLogger(logger) {
       }
     });
 
+    res.on('close', () => {
+      if (res.writableEnded) {
+        return;
+      }
+      const durationMs = Number(process.hrtime.bigint() - startTime) / 1e6;
+      logger.warn('HTTP request aborted before response completed', {
+        requestId,
+        method: req.method,
+        path: req.originalUrl || req.url,
+        durationMs: Number(durationMs.toFixed(1)),
+        ip: req.ip || req.socket?.remoteAddress
+      });
+    });
+
     next();
   };
 }
