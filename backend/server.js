@@ -7,8 +7,8 @@ const { InMemoryCache } = require('./cache');
 require('dotenv').config(); 
 
 const app = express();
-const CACHE_TTL_MS = 60 * 1000;
-const apiCache = new InMemoryCache({ ttlMs: CACHE_TTL_MS, maxEntries: 500 });
+const CACHE_TTL_MS = 30 * 1000;
+const apiCache = new InMemoryCache({ ttlMs: CACHE_TTL_MS, maxEntries: 500, cleanupIntervalMs: CACHE_TTL_MS });
 
 const port = 5000;
 const apiKey = process.env.STEAM_API_KEY;
