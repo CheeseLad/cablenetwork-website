@@ -16,6 +16,13 @@ function upsertMetaTag(attrName, attrValue, content) {
   tag.setAttribute('content', content);
 }
 
+function removeMetaTag(attrName, attrValue) {
+  const tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (tag) {
+    tag.remove();
+  }
+}
+
 function upsertCanonicalLink(href) {
   let link = document.head.querySelector('link[rel="canonical"]');
   if (!link) {
@@ -44,6 +51,12 @@ const PageTitleUpdater = () => {
     upsertMetaTag('name', 'twitter:description', meta.description);
     upsertMetaTag('name', 'twitter:image', meta.image);
     upsertCanonicalLink(meta.url);
+
+    if (meta.isNotFound) {
+      upsertMetaTag('name', 'robots', 'noindex');
+    } else {
+      removeMetaTag('name', 'robots');
+    }
   }, [location.pathname]);
 
   return null;

@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter as Router, Route, Routes, Link } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Link, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
@@ -131,13 +131,7 @@ function App() {
             />
             <Route
               path="/workshop"
-              element={
-                <div>
-                  <Navbar />
-                  <SteamWorkshopGrid />
-                  <Footer />
-                </div>
-              }
+              element={<Navigate to="/mods" replace />}
             />
             <Route
               path="/mod-ids/:modId"

@@ -37,11 +37,6 @@ export const ROUTE_META = {
     description:
       'Explore the full collection of Steam Workshop mods used on Cable Creative Roleplay Unturned servers.',
   },
-  '/workshop': {
-    title: 'Workshop Mods',
-    description:
-      'Explore the full collection of Steam Workshop mods used on Cable Creative Roleplay Unturned servers.',
-  },
   '/server-rules': {
     title: DOCS.serverRules.title,
     description: DOCS.serverRules.description,
@@ -71,6 +66,10 @@ export const ROUTE_META = {
   '/crypto-guide': {
     title: DOCS.cryptoGuide.title,
     description: DOCS.cryptoGuide.description,
+  },
+  '/mod-ids-list': {
+    title: DOCS.modIdsList.title,
+    description: DOCS.modIdsList.description,
   },
   '/unturned-ids': {
     title: DOCS.unturnedIds.title,
@@ -125,6 +124,7 @@ export function getPageMeta(pathname = '/') {
       image: DEFAULT_IMAGE,
       twitterCard: DEFAULT_TWITTER_CARD,
       siteName: SITE_NAME,
+      isNotFound: true,
     };
   }
 
@@ -139,5 +139,6 @@ export function getPageMeta(pathname = '/') {
     image: entry.image || DEFAULT_IMAGE,
     twitterCard: entry.twitterCard || DEFAULT_TWITTER_CARD,
     siteName: SITE_NAME,
+    isNotFound: false,
   };
 }
