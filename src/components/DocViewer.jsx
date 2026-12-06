@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSpinner, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { faSpinner, faCircleExclamation, faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { loadMarkdownDoc } from '../utils/markdownDocs';
+import { rehypeHeadingSlugs, findElementByHash } from '../utils/markdownAnchors';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const DocViewer = ({
@@ -16,11 +18,14 @@ const DocViewer = ({
   className = ''
 }) => {
   useDocumentTitle(title);
+  const location = useLocation();
+  const contentRef = useRef(null);
   const [markdown, setMarkdown] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const fetchDoc = useCallback(
     async (force = false) => {
@@ -108,6 +113,83 @@ const DocViewer = ({
       : `_No matching content found for "${searchQuery}". Try a different keyword._`;
   }, [markdown, searchQuery]);
 
+  const scrollToSection = useCallback((hash, behavior = 'smooth') => {
+    if (!hash) return false;
+    const root = contentRef.current || document;
+    const targetElement = findElementByHash(hash, root) || findElementByHash(hash, document);
+    if (!targetElement) return false;
+
+    if (typeof targetElement.scrollIntoView === 'function') {
+      targetElement.scrollIntoView({ behavior, block: 'start' });
+    }
+    return true;
+  }, []);
+
+  const handleHashLinkClick = useCallback(
+    (event, href) => {
+      event.preventDefault();
+      const targetUrl = `${window.location.pathname}${window.location.search}${href}`;
+      if (window.location.hash !== href) {
+        window.history.pushState(null, '', targetUrl);
+      }
+      scrollToSection(href, 'smooth');
+    },
+    [scrollToSection]
+  );
+
+  // Scroll to URL hash once the markdown document finishes loading or when the hash changes
+  useEffect(() => {
+    if (loading || error || !displayedMarkdown) return;
+    const currentHash = location.hash || window.location.hash;
+    if (!currentHash) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      scrollToSection(currentHash, 'smooth');
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [loading, error, displayedMarkdown, location.hash, scrollToSection]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (loading || error) return;
+      scrollToSection(window.location.hash, 'smooth');
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [loading, error, scrollToSection]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 300);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const renderHeading = (Tag, baseClassName) => ({ node, id, children, ...props }) => (
+    <Tag id={id} className={`group scroll-mt-6 ${baseClassName}`} {...props}>
+      {children}
+      {id && (
+        <a
+          href={`#${id}`}
+          onClick={(event) => handleHashLinkClick(event, `#${id}`)}
+          aria-label="Link to this section"
+          className="ml-2 text-green-600 dark:text-green-400 opacity-0 group-hover:opacity-100 focus:opacity-100 no-underline transition-opacity select-none"
+        >
+          #
+        </a>
+      )}
+    </Tag>
+  );
+
   return (
     <div className={`container mx-auto px-4 py-6 transition-colors duration-200 ${className}`}>
       <div className="max-w-5xl mx-auto">
@@ -137,46 +219,38 @@ const DocViewer = ({
               </div>
             </div>
           ) : (
-            <div className="prose dark:prose-invert lg:prose-lg max-w-none prose-code:before:content-none prose-code:after:content-none">
+            <div
+              ref={contentRef}
+              className="prose dark:prose-invert lg:prose-lg max-w-none prose-code:before:content-none prose-code:after:content-none"
+            >
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeHeadingSlugs]}
                 components={{
-                  // Enhance headings
-                  h1: ({ node, ...props }) => (
-                    <h1
-                      className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-[#fafafa] border-b border-gray-200 dark:border-neutral-800 pb-3 mt-8 mb-4 first:mt-0"
-                      {...props}
-                    />
+                  // Enhance headings with anchor IDs and hover links
+                  h1: renderHeading(
+                    'h1',
+                    'text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-[#fafafa] border-b border-gray-200 dark:border-neutral-800 pb-3 mt-8 mb-4 first:mt-0'
                   ),
-                  h2: ({ node, ...props }) => (
-                    <h2
-                      className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-8 mb-3 border-b border-gray-100 dark:border-neutral-800/60 pb-2"
-                      {...props}
-                    />
+                  h2: renderHeading(
+                    'h2',
+                    'text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-8 mb-3 border-b border-gray-100 dark:border-neutral-800/60 pb-2'
                   ),
-                  h3: ({ node, ...props }) => (
-                    <h3
-                      className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-200 mt-6 mb-2"
-                      {...props}
-                    />
+                  h3: renderHeading(
+                    'h3',
+                    'text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-200 mt-6 mb-2'
                   ),
-                  h4: ({ node, ...props }) => (
-                    <h4
-                      className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-200 mt-4 mb-2"
-                      {...props}
-                    />
+                  h4: renderHeading(
+                    'h4',
+                    'text-base sm:text-lg font-bold text-gray-800 dark:text-gray-200 mt-4 mb-2'
                   ),
-                  h5: ({ node, ...props }) => (
-                    <h5
-                      className="text-sm sm:text-base font-bold text-gray-800 dark:text-gray-200 mt-3 mb-1"
-                      {...props}
-                    />
+                  h5: renderHeading(
+                    'h5',
+                    'text-sm sm:text-base font-bold text-gray-800 dark:text-gray-200 mt-3 mb-1'
                   ),
-                  h6: ({ node, ...props }) => (
-                    <h6
-                      className="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mt-3 mb-1"
-                      {...props}
-                    />
+                  h6: renderHeading(
+                    'h6',
+                    'text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mt-3 mb-1'
                   ),
                   p: ({ node, ...props }) => (
                     <p
@@ -199,18 +273,44 @@ const DocViewer = ({
                       {...props}
                     />
                   ),
-                  // Styled external links
-                  a: ({ node, href, children, ...props }) => (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 underline font-medium break-words"
-                      {...props}
-                    >
-                      {children}
-                    </a>
-                  ),
+                  // Styled links (in-page anchors, internal routes, and external links)
+                  a: ({ node, href = '', children, ...props }) => {
+                    const linkClasses =
+                      'text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 underline font-medium break-words';
+
+                    if (href.startsWith('#')) {
+                      return (
+                        <a
+                          href={href}
+                          onClick={(event) => handleHashLinkClick(event, href)}
+                          className={linkClasses}
+                          {...props}
+                        >
+                          {children}
+                        </a>
+                      );
+                    }
+
+                    if (href.startsWith('/') && !href.startsWith('//')) {
+                      return (
+                        <Link to={href} className={linkClasses} {...props}>
+                          {children}
+                        </Link>
+                      );
+                    }
+
+                    return (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={linkClasses}
+                        {...props}
+                      >
+                        {children}
+                      </a>
+                    );
+                  },
                   // Responsive styled tables with generous header padding
                   table: ({ node, ...props }) => (
                     <div className="not-prose overflow-x-auto my-6 border border-gray-200 dark:border-[#27272a] rounded-xl shadow-sm">
@@ -309,6 +409,18 @@ const DocViewer = ({
           )}
         </div>
       </div>
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Back to top"
+          title="Back to top"
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center justify-center w-11 h-11 rounded-full bg-green-600 hover:bg-green-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#09090b] cursor-pointer"
+        >
+          <FontAwesomeIcon icon={faArrowUp} className="w-4 h-4" />
+        </button>
+      )}
     </div>
   );
 };
