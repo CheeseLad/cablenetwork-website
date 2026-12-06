@@ -78,7 +78,7 @@ export const DOCS = {
   serverRules: {
     id: 'server-rules',
     title: 'Server Rules',
-    description: 'Official gameplay and roleplay rules for Cable Network servers',
+    description: 'Official gameplay and roleplay rules for Cable Network',
     path: 'crp-info/server-rules.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/server-rules.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/server-rules.md`
@@ -86,7 +86,7 @@ export const DOCS = {
   bypasses: {
     id: 'bypasses',
     title: 'Bypasses Guide',
-    description: 'List of bypasses for Cable Network servers',
+    description: 'List of bypasses for Cable Network',
     path: 'crp-info/bypasses.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/bypasses.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/bypasses.md`
@@ -102,7 +102,7 @@ export const DOCS = {
   economyGuide: {
     id: 'economy-guide',
     title: 'Economy Guide',
-    description: 'Guide to the in-game economy for Cable Network servers',
+    description: 'Guide to the in-game economy for Cable Network',
     path: 'crp-info/economy-guide.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/economy-guide.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/economy-guide.md`
@@ -110,7 +110,7 @@ export const DOCS = {
   cryptoGuide: {
     id: 'crypto-guide',
     title: 'Cryptocurrency Guide',
-    description: 'Guide to the in-game cryptocurrency system for Cable Network servers',
+    description: 'Guide to the in-game cryptocurrency system for Cable Network',
     path: 'crp-info/crypto-guide.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/crypto-guide.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/crypto-guide.md`
@@ -118,10 +118,18 @@ export const DOCS = {
   modIdsList: {
     id: 'mod-ids-list',
     title: 'Mod IDs List',
-    description: 'List of all IDs from the workshop mods used on Cable Network servers',
+    description: 'List of all IDs from the workshop mods used on Cable Network',
     path: 'crp-info/mod-ids-list.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/mod-ids-list.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/mod-ids-list.md`
+  },
+  unturnedIds: {
+    id: 'unturned-ids',
+    title: 'Unturned IDs List',
+    description: 'List of Unturned item and vehicle IDs for Cable Network',
+    path: 'other-info/unturned-ids.md',
+    docUrl: `${GITHUB_RAW_BASE}/other-info/unturned-ids.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/other-info/unturned-ids.md`
   }
 };
 

@@ -282,6 +282,21 @@ function App() {
                 </div>
               }
             />
+            <Route
+              path="/unturned-ids"
+              element={
+                <div>
+                  <Navbar />
+                  <DocViewer
+                    title={DOCS.unturnedIds.title}
+                    description={DOCS.unturnedIds.description}
+                    docUrl={DOCS.unturnedIds.docUrl}
+                    githubUrl={DOCS.unturnedIds.githubUrl}
+                  />
+                  <Footer />
+                </div>
+              }
+            />
           </Routes>
         </div>
       </Router>

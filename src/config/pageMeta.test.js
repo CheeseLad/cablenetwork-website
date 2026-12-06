@@ -19,11 +19,13 @@ describe('pageMeta', () => {
     expect(meta.url).toBe(`${SITE_URL}/server-rules`);
   });
 
-  test('includes economy-guide and crypto-guide routes', () => {
+  test('includes economy-guide, crypto-guide, and unturned-ids routes', () => {
     expect(ROUTE_META['/economy-guide']).toBeDefined();
     expect(ROUTE_META['/crypto-guide']).toBeDefined();
+    expect(ROUTE_META['/unturned-ids']).toBeDefined();
     expect(getPageMeta('/economy-guide').ogTitle).toBe('Economy Guide | Cable Creative Roleplay');
     expect(getPageMeta('/crypto-guide').ogTitle).toBe('Cryptocurrency Guide | Cable Creative Roleplay');
+    expect(getPageMeta('/unturned-ids').ogTitle).toBe('Unturned IDs List | Cable Creative Roleplay');
   });
 
   test('includes mod-ids routes for every configured workshop mod document', () => {

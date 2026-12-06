@@ -72,6 +72,10 @@ export const ROUTE_META = {
     title: DOCS.cryptoGuide.title,
     description: DOCS.cryptoGuide.description,
   },
+  '/unturned-ids': {
+    title: DOCS.unturnedIds.title,
+    description: DOCS.unturnedIds.description,
+  },
   ...Object.fromEntries(
     Object.values(MOD_ID_DOCS).map((doc) => [
       `/mod-ids/${doc.id}`,
