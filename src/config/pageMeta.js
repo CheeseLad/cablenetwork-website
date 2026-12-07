@@ -35,7 +35,7 @@ export const ROUTE_META = {
   '/mods': {
     title: 'Workshop Mods',
     description:
-      'Explore the full collection of Steam Workshop mods used on Cable Creative Roleplay Unturned servers.',
+      'Explore the full collection of Steam Workshop mods used on Cable Creative Roleplay.',
   },
   '/server-rules': {
     title: DOCS.serverRules.title,
