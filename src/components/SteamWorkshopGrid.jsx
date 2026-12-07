@@ -2,6 +2,25 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { API_URL } from '../config/api';
+import PageHeader from './PageHeader';
+import {
+  STEAM_WORKSHOP_COLLECTION_URL,
+  getSteamWorkshopItemUrl,
+} from '../config/siteConfig';
+
+const DEFAULT_MOD_IMAGE = '/mods/default.png';
+const REPLACED_PREVIEW_HASHES = [
+  '354F723118D3C35E80B6841B7164211F4CF7DA78',
+];
+
+const getModPreviewUrl = (previewUrl) => {
+  if (!previewUrl) return '/backgrounds/background1.jpg';
+  const upperUrl = previewUrl.toUpperCase();
+  if (REPLACED_PREVIEW_HASHES.some((hash) => upperUrl.includes(hash))) {
+    return DEFAULT_MOD_IMAGE;
+  }
+  return previewUrl;
+};
 
 const SteamWorkshopGrid = () => {
   useDocumentTitle('Workshop Mods');
@@ -15,7 +34,7 @@ const SteamWorkshopGrid = () => {
         const response = await axios.get(`${API_URL}/api/workshop-mods`);
         setMods(response.data || []);
         setLoading(false);
-      } catch (err) {
+      } catch {
         setError('Failed to fetch workshop mods');
         setLoading(false);
       }
@@ -24,24 +43,15 @@ const SteamWorkshopGrid = () => {
     fetchMods();
   }, []);
 
-  const stripTags = (text) => {
-    if (!text) return '';
-    const tagRegex = /\[\/?[a-zA-Z0-9]+\s*(?:=[^\]]*)?\]/g;
-    return text.replace(tagRegex, '');
-  };
-
-  if (loading) return <div className="text-center py-10 text-gray-800 dark:text-[#fafafa]">Loading...</div>;
-  if (error) return <div className="text-center text-red-500 py-10">{error}</div>;
-
   return (
-    <div className="container mx-auto px-4 py-6 transition-colors duration-200">
-        <div className="text-center mb-4">
-          <h1 className="text-4xl font-bold text-green-500 mb-2">Server Workshop Mods</h1>
-          <p className="text-xl text-gray-600 dark:text-[#a1a1aa]">Curious to know what mods we use? Check out the full list down below!</p>
-        </div>
+    <div className="container mx-auto px-4 py-8 transition-colors duration-200">
+      <PageHeader
+        title="Server Workshop Mods"
+        subtitle="Curious to know what mods we use? Check out the full list down below!"
+      />
       <div className="flex justify-center pb-4">
         <a
-          href={`https://steamcommunity.com/sharedfiles/filedetails/?edit=true&id=3815472176`}
+          href={STEAM_WORKSHOP_COLLECTION_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="mb-4 inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700"
@@ -50,11 +60,18 @@ const SteamWorkshopGrid = () => {
         </a>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      {loading ? (
+        <p className="text-center py-10 text-gray-600 dark:text-[#a1a1aa]" role="status" aria-busy="true">
+          Loading...
+        </p>
+      ) : error ? (
+        <div className="text-center text-red-500 py-10">{error}</div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {mods.map((mod) => (
-          <div key={mod.publishedfileid} className="bg-white dark:bg-[#131316] shadow-md rounded-lg overflow-hidden dark:border dark:border-[#27272a] flex flex-col">
+          <div key={mod.publishedfileid} className="bg-white dark:bg-[#131316] shadow-md rounded-lg overflow-hidden border border-border flex flex-col">
             <img
-              src={mod.preview_url || '/backgrounds/background1.jpg'}
+              src={getModPreviewUrl(mod.preview_url)}
               alt={mod.title || 'No Title'}
               className="w-full h-48 object-cover"
             />
@@ -79,7 +96,7 @@ const SteamWorkshopGrid = () => {
                   View Mod IDs
                 </a>
                 <a
-                  href={`https://steamcommunity.com/sharedfiles/filedetails/?id=${mod.publishedfileid}`}
+                  href={getSteamWorkshopItemUrl(mod.publishedfileid)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700"
@@ -90,7 +107,8 @@ const SteamWorkshopGrid = () => {
             </div>
           </div>
         ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

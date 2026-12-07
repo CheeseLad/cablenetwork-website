@@ -68,13 +68,13 @@
   },
   {
     "name": "Donation Store",
-    "href": "https://cable-network.tebex.store",
+    "linkKey": "store",
     "dropdown": false,
     "external": true
   },
   {
     "name": "Discord",
-    "href": "https://discord.gg/cable-network-702877615136178326",
+    "linkKey": "discord",
     "dropdown": false,
     "external": true
   }

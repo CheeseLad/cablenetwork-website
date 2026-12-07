@@ -1,10 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ROUTE_META, getPageMeta } from '../config/pageMeta';
-
-export const ROUTE_TITLES = Object.fromEntries(
-  Object.entries(ROUTE_META).map(([route, meta]) => [route, meta.title])
-);
+import { getPageMeta } from '../config/pageMeta';
 
 function upsertMetaTag(attrName, attrValue, content) {
   let tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);

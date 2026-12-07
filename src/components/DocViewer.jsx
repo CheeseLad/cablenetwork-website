@@ -1,20 +1,16 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner, faCircleExclamation, faArrowUp } from '@fortawesome/free-solid-svg-icons';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { loadMarkdownDoc } from '../utils/markdownDocs';
 import { rehypeHeadingSlugs, findElementByHash } from '../utils/markdownAnchors';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const DocViewer = ({
   docUrl,
-  githubUrl,
   title,
-  description,
-  externalUrl,
   className = ''
 }) => {
   useDocumentTitle(title);
@@ -23,8 +19,6 @@ const DocViewer = ({
   const [markdown, setMarkdown] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [lastUpdated, setLastUpdated] = useState(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const fetchDoc = useCallback(
@@ -35,7 +29,6 @@ const DocViewer = ({
       try {
         const md = await loadMarkdownDoc(docUrl, force);
         setMarkdown(md);
-        setLastUpdated(new Date());
       } catch (err) {
         console.error('Error loading markdown document:', err);
         setError(
@@ -51,67 +44,38 @@ const DocViewer = ({
   );
 
   useEffect(() => {
-    fetchDoc(false);
-  }, [fetchDoc]);
+    if (!docUrl) return;
+    let cancelled = false;
 
-  // Direct URL to view source on GitHub or external location
-  const viewUrl =
-    externalUrl ||
-    githubUrl ||
-    (docUrl?.includes('raw.githubusercontent.com')
-      ? docUrl.replace('raw.githubusercontent.com', 'github.com').replace('/main/', '/blob/main/')
-      : docUrl);
-
-  // Filter markdown lines if user enters a search query
-  const displayedMarkdown = useMemo(() => {
-    if (!searchQuery.trim() || !markdown) return markdown;
-    const query = searchQuery.toLowerCase();
-
-    const lines = markdown.split('\n');
-    const filteredLines = [];
-    let inTable = false;
-    let tableHeader = [];
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      // Detect table boundary
-      if (line.trim().startsWith('|')) {
-        if (!inTable) {
-          inTable = true;
-          tableHeader = [line];
-          if (lines[i + 1] && lines[i + 1].includes('---')) {
-            tableHeader.push(lines[i + 1]);
-            i++;
-          }
-          filteredLines.push(...tableHeader);
-          continue;
+    loadMarkdownDoc(docUrl, false)
+      .then((md) => {
+        if (!cancelled) {
+          setMarkdown(md);
+          setError(null);
         }
-
-        // Table body row
-        if (line.toLowerCase().includes(query)) {
-          filteredLines.push(line);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error('Error loading markdown document:', err);
+          setError(
+            err.response?.status
+              ? `Failed to load document (${err.response.status}: ${err.response.statusText})`
+              : err.message || 'Unable to fetch document from GitHub.'
+          );
         }
-        continue;
-      } else {
-        inTable = false;
-      }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
 
-      // Normal text / headings
-      if (
-        line.startsWith('#') ||
-        line.toLowerCase().includes(query) ||
-        (lines[i + 1] && lines[i + 1].toLowerCase().includes(query)) ||
-        (lines[i - 1] && lines[i - 1].toLowerCase().includes(query))
-      ) {
-        filteredLines.push(line);
-      }
-    }
+    return () => {
+      cancelled = true;
+    };
+  }, [docUrl]);
 
-    return filteredLines.length > 0
-      ? filteredLines.join('\n')
-      : `_No matching content found for "${searchQuery}". Try a different keyword._`;
-  }, [markdown, searchQuery]);
+  const displayedMarkdown = markdown;
 
   const scrollToSection = useCallback((hash, behavior = 'smooth') => {
     if (!hash) return false;
@@ -194,7 +158,7 @@ const DocViewer = ({
     <div className={`container mx-auto px-4 py-6 transition-colors duration-200 ${className}`}>
       <div className="max-w-5xl mx-auto">
         {/* Content Card */}
-        <div className="bg-white dark:bg-[#131316] p-6 sm:p-10 rounded-xl shadow-md dark:border dark:border-[#27272a]">
+        <div className="bg-white dark:bg-[#131316] p-6 sm:p-10 rounded-xl shadow-md border border-border">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-center">
               <FontAwesomeIcon icon={faSpinner} spin className="w-10 h-10 text-green-500 mb-4" />

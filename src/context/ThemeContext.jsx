@@ -55,7 +55,7 @@ export const ThemeProvider = ({ children }) => {
       } else {
         localStorage.setItem('theme-preference', theme);
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable or disabled
     }
   }, [theme, effectiveTheme]);
@@ -75,4 +75,5 @@ export const ThemeProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => useContext(ThemeContext);

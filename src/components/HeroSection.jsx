@@ -38,7 +38,7 @@ const HeroSection = () => {
       </Slider>
 
       <div className="flex flex-col 2xl:flex-row justify-center items-center 2xl:items-stretch gap-4 h-full relative z-10 px-4">
-        <div className="flex flex-col md:flex-row w-full max-w-6xl px-4 py-8 bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] rounded-lg shadow-lg dark:border dark:border-[#27272a] transition-colors duration-200">
+        <div className="flex flex-col md:flex-row w-full max-w-6xl px-4 py-8 bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] rounded-lg shadow-lg border border-border transition-colors duration-200">
           <div className="w-full md:w-1/2 md:pr-8 mb-6 md:mb-0">
             <h1 className="text-4xl font-bold mb-4">Cable Creative Roleplay</h1>
             <h2 className="text-2xl font-semibold mb-4 text-gray-800 dark:text-green-400">An Unturned Creative Roleplay Experience Like No Other!</h2>

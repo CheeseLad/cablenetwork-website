@@ -3,6 +3,16 @@ import { FaUser } from "react-icons/fa";
 import { Filter } from "bad-words";
 import { API_URL } from "../config/api";
 
+const profanityFilter = new Filter();
+
+const filterProfanity = (name) => {
+  try {
+    return profanityFilter.clean(name || "Anonymous");
+  } catch {
+    return name || "Anonymous";
+  }
+};
+
 const PlayerAvatar = ({ src, alt }) => {
   const [imgError, setImgError] = useState(false);
 
@@ -45,16 +55,6 @@ const LeaderboardPage = () => {
     fetchLeaderboard();
   }, []);
 
-  const filter = new Filter();
-
-  const filterProfanity = (name) => {
-    try {
-      return filter.clean(name || "Anonymous");
-    } catch {
-      return name || "Anonymous";
-    }
-  };
-
   return (
     <div className="bg-white dark:bg-[#09090b] py-10 transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-4">
@@ -72,13 +72,13 @@ const LeaderboardPage = () => {
               return (
                 <div
                   key={player.SteamID || index}
-                  className="bg-green-100 dark:bg-[#131316] dark:border dark:border-[#27272a] rounded-lg shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow"
+                  className="bg-green-100 dark:bg-[#131316] border border-border-accent rounded-lg shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow"
                 >
                   <PlayerAvatar src={player.AvatarIcon} alt={displayName} />
                   <h2 className="text-2xl font-bold text-gray-800 dark:text-[#fafafa] mb-1 text-center truncate max-w-full">
                     {displayName}
                   </h2>
-                  <h2 className="text-3xl font-bold text-gray-800 dark:text-[#fafafa] mb-2">{`$${Number(
+                  <h2 className="text-3xl font-bold text-gray-800 dark:text-[#fafafa] mb-2">{`€${Number(
                     player.Balance || 0
                   ).toLocaleString("en-US", {
                     minimumFractionDigits: 2,

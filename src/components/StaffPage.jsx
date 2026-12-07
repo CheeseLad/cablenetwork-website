@@ -2,6 +2,8 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord, faSteam } from '@fortawesome/free-brands-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import PageHeader from './PageHeader';
+import { DISCORD_INVITE_URL } from '../config/siteConfig';
 
 const staffMembers = [
   {
@@ -66,14 +68,22 @@ const StaffPage = () => {
   useDocumentTitle('Staff');
   return (
     <div className="bg-gray-100 dark:bg-[#09090b] p-8 transition-colors duration-200">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-green-500 mb-2">Meet Our Staff</h1>
-        <p className="text-xl text-gray-600 dark:text-[#a1a1aa]">Fancy joining our excellent team? Apply for staff on our <a href="https://discord.gg/cable-network-702877615136178326" target="_blank" rel="noopener noreferrer" className="text-green-500 hover:underline">Discord</a>!</p>
-      </div>
+      <PageHeader title="Meet Our Staff">
+        Fancy joining our excellent team? Apply for staff on our{' '}
+        <a
+          href={DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-green-500 hover:underline"
+        >
+          Discord
+        </a>
+        !
+      </PageHeader>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
         {staffMembers.map((member, index) => (
-          <div key={index} className="bg-white dark:bg-[#131316] p-6 rounded-lg shadow-lg dark:border dark:border-[#27272a] flex flex-col items-center">
+          <div key={index} className="bg-white dark:bg-[#131316] p-6 rounded-lg shadow-lg border border-border flex flex-col items-center">
             <img
               src={member.image}
               alt={member.name}
