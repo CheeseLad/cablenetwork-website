@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import DocViewer from './DocViewer';
 import { slugifyHeading, findElementByHash } from '../utils/markdownAnchors';
 import * as markdownDocs from '../utils/markdownDocs';
+import { resolveMarkdownImageUrl, getMarkdownImageUrls } from '../utils/markdownDocs';
 
 describe('markdownAnchors', () => {
   test('slugifies GitHub-style headings accurately', () => {
@@ -116,5 +117,66 @@ describe('DocViewer section anchors', () => {
     fireEvent.click(backToTopButton);
 
     expect(scrollToMock).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  });
+});
+
+describe('markdownDocs image resolution', () => {
+  const docUrl =
+    'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/crp-info/black-market.md';
+
+  test('resolves relative, parent-relative, repo-root, and GitHub blob image URLs', () => {
+    expect(resolveMarkdownImageUrl('./images/map.png', docUrl)).toBe(
+      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/crp-info/images/map.png'
+    );
+    expect(resolveMarkdownImageUrl('../images/black-market.png', docUrl)).toBe(
+      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png'
+    );
+    expect(resolveMarkdownImageUrl('/images/black-market.png', docUrl)).toBe(
+      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png'
+    );
+    expect(
+      resolveMarkdownImageUrl(
+        'https://github.com/CheeseLad/cablenetwork-docs/blob/main/images/black-market.png',
+        docUrl
+      )
+    ).toBe(
+      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png'
+    );
+    expect(resolveMarkdownImageUrl('https://example.com/image.png', docUrl)).toBe(
+      'https://example.com/image.png'
+    );
+  });
+
+  test('provides jsDelivr fallback for cablenetwork-docs raw image URLs', () => {
+    expect(getMarkdownImageUrls('../images/black-market.png', docUrl)).toEqual([
+      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png',
+      'https://cdn.jsdelivr.net/gh/CheeseLad/cablenetwork-docs@main/images/black-market.png',
+    ]);
+  });
+
+  test('DocViewer renders repo-relative images with resolved raw GitHub URLs and falls back on error', async () => {
+    vi.spyOn(markdownDocs, 'loadMarkdownDoc').mockResolvedValue(
+      '# Black Market\n\n![Black Market Location](../images/black-market.png)'
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/black-market']}>
+        <DocViewer title="Black Market" docUrl={docUrl} />
+      </MemoryRouter>
+    );
+
+    const img = await screen.findByRole('img', { name: 'Black Market Location' });
+    expect(img).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png'
+    );
+
+    fireEvent.error(img);
+    expect(img).toHaveAttribute(
+      'src',
+      'https://cdn.jsdelivr.net/gh/CheeseLad/cablenetwork-docs@main/images/black-market.png'
+    );
+
+    vi.restoreAllMocks();
   });
 });

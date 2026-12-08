@@ -151,6 +151,17 @@ function App() {
                 }
               />
               <Route
+                path="/black-market"
+                element={
+                  <DocViewer
+                    title={DOCS.blackMarket.title}
+                    description={DOCS.blackMarket.description}
+                    docUrl={DOCS.blackMarket.docUrl}
+                    githubUrl={DOCS.blackMarket.githubUrl}
+                  />
+                }
+              />
+              <Route
                 path="*"
                 element={
                   <div className="text-center py-24 px-4">

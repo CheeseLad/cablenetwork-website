@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner, faCircleExclamation, faArrowUp } from '@fortawesome/free-solid-svg-icons';
-import { loadMarkdownDoc } from '../utils/markdownDocs';
+import { loadMarkdownDoc, getMarkdownImageUrls } from '../utils/markdownDocs';
 import { rehypeHeadingSlugs, findElementByHash } from '../utils/markdownAnchors';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -356,15 +356,27 @@ const DocViewer = ({
                       </code>
                     );
                   },
-                  img: ({ node, alt, src, ...props }) => (
-                    <img
-                      src={src}
-                      alt={alt || ''}
-                      className="rounded-lg shadow-md max-w-full h-auto my-4 border border-gray-200 dark:border-[#27272a]"
-                      loading="lazy"
-                      {...props}
-                    />
-                  )
+                  img: ({ node, alt, src, ...props }) => {
+                    const candidateUrls = getMarkdownImageUrls(src, docUrl);
+                    const primarySrc = candidateUrls[0] || src;
+                    const fallbackSrc = candidateUrls[1];
+
+                    return (
+                      <img
+                        src={primarySrc}
+                        alt={alt || ''}
+                        className="rounded-lg max-w-full h-auto my-4"
+                        loading="lazy"
+                        onError={(event) => {
+                          if (fallbackSrc && event.currentTarget.dataset.fallbackApplied !== 'true') {
+                            event.currentTarget.dataset.fallbackApplied = 'true';
+                            event.currentTarget.src = fallbackSrc;
+                          }
+                        }}
+                        {...props}
+                      />
+                    );
+                  }
                 }}
               >
                 {displayedMarkdown}

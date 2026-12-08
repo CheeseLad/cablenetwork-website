@@ -75,6 +75,10 @@ export const ROUTE_META = {
     title: DOCS.unturnedIds.title,
     description: DOCS.unturnedIds.description,
   },
+  '/black-market': {
+    title: DOCS.blackMarket.title,
+    description: DOCS.blackMarket.description,
+  },
   ...Object.fromEntries(
     Object.values(MOD_ID_DOCS).map((doc) => [
       `/mod-ids/${doc.id}`,

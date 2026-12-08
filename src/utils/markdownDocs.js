@@ -3,6 +3,77 @@ const docCache = new Map();
 
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/';
 const JSDELIVR_BASE = 'https://cdn.jsdelivr.net/gh/CheeseLad/cablenetwork-docs@main/';
+const GITHUB_BLOB_PATTERN = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i;
+const GITHUB_RAW_REPO_ROOT_PATTERN = /^(https?:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/)/i;
+
+/**
+ * Resolves a markdown image src (relative, repo-root-relative, or GitHub blob URL)
+ * to a direct raw image URL based on the current document URL.
+ *
+ * @param {string} src - Image src attribute from markdown
+ * @param {string} [docUrl] - Current markdown document path or URL
+ * @returns {string} Resolved image URL
+ */
+export function resolveMarkdownImageUrl(src, docUrl) {
+  if (!src || typeof src !== 'string') return src;
+
+  const trimmed = src.trim();
+  if (!trimmed) return src;
+
+  if (
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('#') ||
+    trimmed.startsWith('//')
+  ) {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    const blobMatch = trimmed.match(GITHUB_BLOB_PATTERN);
+    if (blobMatch) {
+      const [, owner, repo, branch, filePath] = blobMatch;
+      const cleanFilePath = filePath.replace(/\?raw=true$/i, '');
+      return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${cleanFilePath}`;
+    }
+    return trimmed;
+  }
+
+  const normalizedDocUrl =
+    docUrl && (docUrl.startsWith('http://') || docUrl.startsWith('https://'))
+      ? docUrl
+      : docUrl
+        ? `${GITHUB_RAW_BASE}${docUrl.replace(/^\/+/, '')}`
+        : GITHUB_RAW_BASE;
+
+  if (trimmed.startsWith('/')) {
+    const repoRootMatch = normalizedDocUrl.match(GITHUB_RAW_REPO_ROOT_PATTERN);
+    const repoRoot = repoRootMatch ? repoRootMatch[1] : GITHUB_RAW_BASE;
+    return new URL(trimmed.replace(/^\/+/, ''), repoRoot).href;
+  }
+
+  return new URL(trimmed, normalizedDocUrl).href;
+}
+
+/**
+ * Returns candidate URLs for a markdown image (primary raw GitHub URL + jsDelivr mirror if applicable).
+ *
+ * @param {string} src - Image src attribute from markdown
+ * @param {string} [docUrl] - Current markdown document path or URL
+ * @returns {string[]} Array of candidate image URLs
+ */
+export function getMarkdownImageUrls(src, docUrl) {
+  const resolved = resolveMarkdownImageUrl(src, docUrl);
+  if (!resolved) return [];
+
+  const urls = [resolved];
+  const rawMarker = 'raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/';
+  if (resolved.includes(rawMarker)) {
+    const relPath = resolved.split(rawMarker)[1];
+    urls.push(`${JSDELIVR_BASE}${relPath}`);
+  }
+  return urls;
+}
 
 /**
  * Resolves a doc path or URL into candidate fetch URLs (primary raw GitHub, secondary CDN mirror).

@@ -21,15 +21,17 @@ describe('pageMeta', () => {
     expect(meta.url).toBe(`${SITE_URL}/server-rules`);
   });
 
-  test('includes economy-guide, crypto-guide, mod-ids-list, and unturned-ids routes', () => {
+  test('includes economy-guide, crypto-guide, mod-ids-list, unturned-ids, and black-market routes', () => {
     expect(ROUTE_META['/economy-guide']).toBeDefined();
     expect(ROUTE_META['/crypto-guide']).toBeDefined();
     expect(ROUTE_META['/mod-ids-list']).toBeDefined();
     expect(ROUTE_META['/unturned-ids']).toBeDefined();
+    expect(ROUTE_META['/black-market']).toBeDefined();
     expect(getPageMeta('/economy-guide').ogTitle).toBe('Economy Guide | Cable Creative Roleplay');
     expect(getPageMeta('/crypto-guide').ogTitle).toBe('Cryptocurrency Guide | Cable Creative Roleplay');
     expect(getPageMeta('/mod-ids-list').ogTitle).toBe('Mod IDs List | Cable Creative Roleplay');
     expect(getPageMeta('/unturned-ids').ogTitle).toBe('Unturned IDs List | Cable Creative Roleplay');
+    expect(getPageMeta('/black-market').ogTitle).toBe('Black Market | Cable Creative Roleplay');
   });
 
   test('includes mod-ids routes for every configured workshop mod document', () => {

@@ -130,6 +130,14 @@ export const DOCS = {
     path: 'other-info/unturned-ids.md',
     docUrl: `${GITHUB_RAW_BASE}/other-info/unturned-ids.md`,
     githubUrl: `${GITHUB_REPO_BASE}/other-info/unturned-ids.md`
+  },
+  blackMarket: {
+    id: 'black-market',
+    title: 'Black Market',
+    description: 'Black Market information and guide for Cable Creative Roleplay',
+    path: 'crp-info/black-market.md',
+    docUrl: `${GITHUB_RAW_BASE}/crp-info/black-market.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/crp-info/black-market.md`
   }
 };
 
