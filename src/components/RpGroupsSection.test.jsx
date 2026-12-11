@@ -74,4 +74,43 @@ describe('RpGroupsSection', () => {
     expect(tab1).toHaveAttribute('aria-selected', 'true');
     expect(tab2).toHaveAttribute('aria-selected', 'false');
   });
+
+  test('supports grab and drag to switch between RP groups', () => {
+    render(<RpGroupsSection groups={MULTIPLE_GROUPS} autoRotateMs={60000} />);
+
+    const tab1 = screen.getByRole('tab', { name: 'Show The Corleone Family' });
+    const tab2 = screen.getByRole('tab', { name: 'Show Washington PD' });
+    const card = screen.getByRole('heading', { name: 'The Corleone Family' }).closest('article');
+
+    // Drag left to advance to next group
+    fireEvent.pointerDown(card, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 300 });
+    fireEvent.pointerMove(card, { pointerId: 1, pointerType: 'mouse', clientX: 200 });
+    fireEvent.pointerUp(card, { pointerId: 1, pointerType: 'mouse', clientX: 200 });
+
+    expect(tab1).toHaveAttribute('aria-selected', 'false');
+    expect(tab2).toHaveAttribute('aria-selected', 'true');
+
+    // Drag right to go back to previous group
+    fireEvent.pointerDown(card, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 200 });
+    fireEvent.pointerMove(card, { pointerId: 2, pointerType: 'mouse', clientX: 300 });
+    fireEvent.pointerUp(card, { pointerId: 2, pointerType: 'mouse', clientX: 300 });
+
+    expect(tab1).toHaveAttribute('aria-selected', 'true');
+    expect(tab2).toHaveAttribute('aria-selected', 'false');
+  });
+
+  test('does not drag when interacting with selectable text inside an RP group card', () => {
+    render(<RpGroupsSection groups={MULTIPLE_GROUPS} autoRotateMs={60000} />);
+
+    const tab1 = screen.getByRole('tab', { name: 'Show The Corleone Family' });
+    const tab2 = screen.getByRole('tab', { name: 'Show Washington PD' });
+    const purposeText = screen.getByText('Criminal activities and order');
+
+    fireEvent.pointerDown(purposeText, { pointerId: 3, pointerType: 'mouse', button: 0, clientX: 300 });
+    fireEvent.pointerMove(purposeText, { pointerId: 3, pointerType: 'mouse', clientX: 100 });
+    fireEvent.pointerUp(purposeText, { pointerId: 3, pointerType: 'mouse', clientX: 100 });
+
+    expect(tab1).toHaveAttribute('aria-selected', 'true');
+    expect(tab2).toHaveAttribute('aria-selected', 'false');
+  });
 });

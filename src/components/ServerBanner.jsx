@@ -84,8 +84,6 @@ const ServerBanner = () => {
     votes,
     version,
     location,
-    last_check,
-    last_online,
   } = serverData;
 
   const voteUrl = `https://unturned-servers.net/server/${id}/vote/`;
@@ -96,6 +94,10 @@ const ServerBanner = () => {
         ? uptime
         : `${uptime}%`
       : null;
+  const formattedLocation =
+    typeof location === 'string' && location.trim().toLowerCase() === 'united states of america'
+      ? 'USA'
+      : location;
 
   return (
     <div className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] shadow-lg rounded-lg px-6 py-8 w-full max-w-6xl 2xl:max-w-xl border border-border transition-colors duration-200 flex flex-col">
@@ -156,8 +158,8 @@ const ServerBanner = () => {
         {version && (
           <p><span className="font-semibold text-gray-900 dark:text-[#fafafa]">Version:</span> {version}</p>
         )}
-        {location && (
-          <p><span className="font-semibold text-gray-900 dark:text-[#fafafa]">Location:</span> {location}</p>
+        {formattedLocation && (
+          <p><span className="font-semibold text-gray-900 dark:text-[#fafafa]">Location:</span> {formattedLocation}</p>
         )}
         <p><span className="font-semibold text-gray-900 dark:text-[#fafafa]">Vote Rank:</span> #{rank}</p>
         {votes !== undefined && votes !== null && votes !== '' && (
@@ -167,13 +169,6 @@ const ServerBanner = () => {
           <p><span className="font-semibold text-gray-900 dark:text-[#fafafa]">Score:</span> {score}</p>
         )}
       </div>
-
-      {(last_check || last_online) && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-[#a1a1aa] mb-4">
-          {last_check && <span>Last Checked: {last_check}</span>}
-          {last_online && <span>Last Online: {last_online}</span>}
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center gap-3 mt-auto pt-4">
         <Button href={`steam://connect/${address}:${port}`} external variant="primary">

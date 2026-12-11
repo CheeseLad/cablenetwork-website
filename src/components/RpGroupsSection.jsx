@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faLocationDot,
@@ -11,14 +11,25 @@ import {
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { RP_GROUPS } from '../config/rpGroups';
 import Button from './Button';
+import DonatorsCard from './DonatorsCard';
 
 const AUTO_ROTATE_MS = 7000;
+const DRAG_THRESHOLD_PX = 50;
 const OFFICIAL_GROUPS_INFO =
   'Official Roleplay Groups are overseen and operated by Staff and Management. They carry added benefits and permissions you would not have with a regular roleplay group.';
 
-const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) => {
+const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, donators }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const dragRef = useRef({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    deltaX: 0,
+    suppressClick: false,
+  });
 
   const count = groups.length;
   const hasMultiple = count > 1;
@@ -34,83 +45,161 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
     setActiveIndex((prev) => (prev - 1 + count) % count);
   }, [count]);
 
+  const handlePointerDown = (e) => {
+    if (!hasMultiple) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('a, button, input, textarea, select, h1, h2, h3, h4, h5, h6, p, span')) return;
+
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      deltaX: 0,
+      suppressClick: false,
+    };
+    setIsDragging(true);
+    setDragOffset(0);
+    if (e.currentTarget.setPointerCapture) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unsupported (e.g. synthetic events in tests)
+      }
+    }
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return;
+    const deltaX = e.clientX - dragRef.current.startX;
+    dragRef.current.deltaX = deltaX;
+    if (Math.abs(deltaX) > 8) {
+      dragRef.current.suppressClick = true;
+    }
+    setDragOffset(deltaX);
+  };
+
+  const finishDrag = (e) => {
+    if (!dragRef.current.active) return;
+    const { deltaX, pointerId } = dragRef.current;
+    dragRef.current.active = false;
+    dragRef.current.pointerId = null;
+
+    if (e?.currentTarget?.releasePointerCapture && pointerId !== null) {
+      try {
+        e.currentTarget.releasePointerCapture(pointerId);
+      } catch {
+        // Ignore if pointer was not captured
+      }
+    }
+
+    setIsDragging(false);
+    setDragOffset(0);
+
+    if (deltaX <= -DRAG_THRESHOLD_PX) {
+      goToNext();
+    } else if (deltaX >= DRAG_THRESHOLD_PX) {
+      goToPrev();
+    }
+  };
+
+  const handleClickCapture = (e) => {
+    if (dragRef.current.suppressClick) {
+      dragRef.current.suppressClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   useEffect(() => {
-    if (!hasMultiple || isPaused) return undefined;
+    if (!hasMultiple || isPaused || isDragging) return undefined;
 
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % count);
     }, autoRotateMs);
 
     return () => clearInterval(timer);
-  }, [hasMultiple, isPaused, count, autoRotateMs]);
+  }, [hasMultiple, isPaused, isDragging, count, autoRotateMs]);
 
   if (count === 0) return null;
 
   return (
     <section
-      aria-label="Roleplay Groups"
+      aria-label="Our Roleplay Groups"
       className="relative py-6 overflow-hidden bg-gradient-to-r from-green-400 to-green-500"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={() => setIsPaused(false)}
     >
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="text-center mb-4">
-          <h2 className="text-3xl font-bold text-white dark:text-[#131316]">Roleplay Groups</h2>
-        </div>
+      <div className="max-w-[88rem] mx-auto px-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div
+            className="lg:col-span-8 xl:col-span-9 min-w-0"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocusCapture={() => setIsPaused(true)}
+            onBlurCapture={() => setIsPaused(false)}
+          >
+            <div className="text-center mb-4">
+              <h2 className="text-3xl font-bold text-white dark:text-[#131316]">Our Roleplay Groups</h2>
+            </div>
 
-        <div className="relative">
-          {hasMultiple && (
-            <>
-              <button
-                type="button"
-                onClick={goToPrev}
-                aria-label="Previous RP group"
-                className="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 lg:-translate-x-5 z-10 cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faChevronLeft} />
-              </button>
-              <button
-                type="button"
-                onClick={goToNext}
-                aria-label="Next RP group"
-                className="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 lg:translate-x-5 z-10 cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faChevronRight} />
-              </button>
-            </>
-          )}
+            <div className="relative md:px-14">
+              {hasMultiple && (
+                <>
+                  <button
+                    type="button"
+                    onClick={goToPrev}
+                    aria-label="Previous RP group"
+                    className="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors absolute left-0 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faChevronLeft} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goToNext}
+                    aria-label="Next RP group"
+                    className="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors absolute right-0 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faChevronRight} />
+                  </button>
+                </>
+              )}
 
-          <div className="overflow-hidden rounded-xl">
-            <div
-              className="flex transition-transform duration-500 ease-in-out"
-              style={{ transform: `translateX(-${safeIndex * 100}%)` }}
-            >
-              {groups.map((group) => (
-                <div key={group.id || group.name} className="w-full shrink-0 px-1 sm:px-2">
-                  <article className="max-w-5xl mx-auto bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] rounded-xl shadow-lg p-5 sm:p-6 transition-colors duration-200">
+              <div
+                className={`overflow-hidden rounded-xl touch-pan-y ${
+                  hasMultiple ? (isDragging ? 'cursor-grabbing select-none' : 'cursor-grab') : ''
+                }`}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={finishDrag}
+                onPointerCancel={finishDrag}
+                onClickCapture={handleClickCapture}
+              >
+                <div
+                  className={`flex ${isDragging ? 'transition-none' : 'transition-transform duration-500 ease-in-out'}`}
+                  style={{ transform: `translateX(calc(-${safeIndex * 100}% + ${dragOffset}px))` }}
+                >
+                  {groups.map((group) => (
+                    <div key={group.id || group.name} className="w-full shrink-0 px-1 sm:px-2">
+                      <article className="bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] rounded-xl shadow-lg p-5 sm:p-6 transition-colors duration-200">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-gray-200 dark:border-[#27272a]">
                       <div>
-                        <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-[#fafafa]">
+                        <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-[#fafafa] cursor-text select-text">
                           {group.name}
                         </h3>
                         {(group.official || group.owner || group.location) && (
                           <div className="flex flex-wrap items-center gap-3 mt-2.5 text-sm">
                             {group.official && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-50 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium cursor-text select-text">
                                 <FontAwesomeIcon icon={faShieldHalved} className="text-green-600 dark:text-green-400" />
                                 <span>{group.badge || 'Official Group'}</span>
                               </span>
                             )}
                             {group.owner && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-50 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium cursor-text select-text">
                                 <FontAwesomeIcon icon={faUserTie} className="text-green-600 dark:text-green-400" />
                                 <span>Owner: {group.owner}</span>
                               </span>
                             )}
                             {group.location && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-50 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium cursor-text select-text">
                                 <FontAwesomeIcon icon={faLocationDot} className="text-green-600 dark:text-green-400" />
                                 <span>Location: {group.location}</span>
                               </span>
@@ -138,19 +227,19 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                     {group.description ? (
                       <div className={group.official ? 'grid grid-cols-1 md:grid-cols-5 gap-4' : ''}>
                         <div className={`${group.official ? 'md:col-span-3 ' : ''}bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4`}>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
                             About This Group
                           </h4>
-                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed">
+                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                             {group.description}
                           </p>
                         </div>
                         {group.official && (
                           <div className="md:col-span-2 bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
                               Official Roleplay Groups
                             </h4>
-                            <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed">
+                            <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                               {OFFICIAL_GROUPS_INFO}
                             </p>
                           </div>
@@ -159,19 +248,19 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div className="md:col-span-2 bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
                             Group Purpose
                           </h4>
-                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed">
+                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                             {group.purpose}
                           </p>
                         </div>
 
                         <div className="md:col-span-3 bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
                             Group Backstory
                           </h4>
-                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed">
+                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                             {group.backstory}
                           </p>
                         </div>
@@ -222,6 +311,15 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
               </button>
             </div>
           )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 xl:col-span-3 min-w-0">
+            <div className="text-center mb-4">
+              <h2 className="text-3xl font-bold text-white dark:text-[#131316]">Our Donators</h2>
+            </div>
+            <DonatorsCard donators={donators} />
+          </div>
         </div>
       </div>
     </section>
