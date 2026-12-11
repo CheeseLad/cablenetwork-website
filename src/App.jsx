@@ -11,6 +11,7 @@ import LeaderboardPage from "./components/LeaderboardPage";
 import ItemTable from "./components/ItemTable";
 //import ShopPage from "./components/ShopPage";
 import PermissionGenerator from "./components/PermissionGenerator";
+import SignGenerator from "./components/SignGenerator";
 import DocViewer from './components/DocViewer';
 import ModIdsDocPage from './components/ModIdsDocPage';
 import PageTitleUpdater from './components/PageTitleUpdater';
@@ -46,6 +47,7 @@ function App() {
               */}
               <Route path="/economy" element={<ItemTable />} />
               <Route path="/permission-generator" element={<PermissionGenerator />} />
+              <Route path="/sign-generator" element={<SignGenerator />} />
               <Route
                 path="/commands"
                 element={

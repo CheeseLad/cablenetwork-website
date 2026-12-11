@@ -166,10 +166,17 @@ const PermissionGenerator = () => {
                 {xml}
               </pre>
               <button
-                className="absolute top-2 right-2 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                type="button"
+                aria-label={copied ? 'Copied XML' : 'Copy XML'}
+                title={copied ? 'Copied!' : 'Copy XML'}
+                className={`absolute top-2.5 right-2.5 inline-flex items-center justify-center w-10 h-10 rounded-lg border shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 ${
+                  copied
+                    ? 'bg-green-600 border-green-600 text-white'
+                    : 'bg-white dark:bg-[#131316] border-border text-gray-700 dark:text-[#fafafa] hover:border-green-500 hover:text-green-600 dark:hover:text-green-400'
+                }`}
                 onClick={copyToClipboard}
               >
-                {copied ? <FontAwesomeIcon icon={faCheck} className="w-5 h-5" /> : <FontAwesomeIcon icon={faCopy} className="w-5 h-5" />}
+                <FontAwesomeIcon icon={copied ? faCheck : faCopy} className="w-4 h-4" />
               </button>
             </div>
           </div>

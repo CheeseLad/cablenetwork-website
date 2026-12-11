@@ -24,6 +24,11 @@ export const ROUTE_META = {
     description:
       'Generate and configure Unturned permissions easily with the Cable Creative Roleplay Permission Generator.',
   },
+  '/sign-generator': {
+    title: 'Sign Generator',
+    description:
+      'Design formatted Unturned signs with live sign previews, rich text colors, gradients, and character limit tracking.',
+  },
   '/commands': {
     title: DOCS.commands.title,
     description: DOCS.commands.description,

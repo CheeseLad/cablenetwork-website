@@ -71,6 +71,20 @@
     "dropdown": false
   },
   {
+    "name": "Tools",
+    "dropdown": true,
+    "items": [
+      {
+        "name": "Sign Generator",
+        "href": "/sign-generator"
+      },
+      {
+        "name": "Permission Generator",
+        "href": "/permission-generator"
+      }
+    ]
+  },
+  {
     "name": "Donation Store",
     "linkKey": "store",
     "dropdown": false,
