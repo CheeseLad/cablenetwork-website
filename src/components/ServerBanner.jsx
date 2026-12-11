@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FaCopy, FaCheck } from 'react-icons/fa';
 import { API_URL } from '../config/api';
+import Button from './Button';
 
 const ServerBanner = () => {
   const [serverData, setServerData] = useState(null);
@@ -121,7 +122,7 @@ const ServerBanner = () => {
             <span className="group-hover:underline">{address}</span>
             {copiedField === 'ip' ? (
               <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
-                <FaCheck className="text-xs" /> Copied
+                <FaCheck className="text-xs" /> Copied!
               </span>
             ) : (
               <FaCopy className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -139,7 +140,7 @@ const ServerBanner = () => {
             <span className="group-hover:underline">{port}</span>
             {copiedField === 'port' ? (
               <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
-                <FaCheck className="text-xs" /> Copied
+                <FaCheck className="text-xs" /> Copied!
               </span>
             ) : (
               <FaCopy className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -174,35 +175,20 @@ const ServerBanner = () => {
       )}
 
       <div className="flex flex-wrap items-center gap-3 mt-auto pt-4">
-        <a
-          href={`steam://connect/${address}:${port}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600 transition"
-        >
+        <Button href={`steam://connect/${address}:${port}`} external variant="primary">
           Join Server
-        </a>
-        <a
-          href={voteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition"
-        >
+        </Button>
+        <Button href={voteUrl} external variant="blue">
           Vote for Server
-        </a>
-        <a
-          href={workshopUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center bg-gray-500 dark:bg-[#27272a] text-white py-2 px-4 rounded hover:bg-gray-600 dark:hover:bg-[#3f3f46] transition"
-        >
+        </Button>
+        <Button href={workshopUrl} external variant="secondary">
           View Workshop List
           {workshopModCount !== null && (
-            <span className="ml-2 inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full bg-white/20 text-white">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full bg-white/20 text-white">
               {workshopModCount}
             </span>
           )}
-        </a>
+        </Button>
       </div>
     </div>
   );

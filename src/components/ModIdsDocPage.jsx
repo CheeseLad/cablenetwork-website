@@ -4,6 +4,7 @@ import DocViewer from './DocViewer';
 import { getModIdDoc } from '../config/docsConfig';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import PageHeader from './PageHeader';
+import Button from './Button';
 import { getSteamWorkshopItemUrl } from '../config/siteConfig';
 
 const ModIdsDocPage = () => {
@@ -26,21 +27,13 @@ const ModIdsDocPage = () => {
             .
           </PageHeader>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link
-              to="/mods"
-              className="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-5 rounded-lg transition duration-200"
-            >
+            <Button to="/mods">
               Back to Workshop Mods
-            </Link>
+            </Button>
             {isNumericId && (
-              <a
-                href={getSteamWorkshopItemUrl(modId)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block bg-gray-100 dark:bg-[#1a1a20] hover:bg-gray-200 dark:hover:bg-[#27272a] text-gray-800 dark:text-gray-200 font-semibold py-2.5 px-5 rounded-lg transition duration-200 border border-gray-200 dark:border-[#27272a]"
-              >
+              <Button href={getSteamWorkshopItemUrl(modId)} external variant="subtle">
                 Visit Workshop Page
-              </a>
+              </Button>
             )}
           </div>
         </div>

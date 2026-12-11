@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { API_URL } from '../config/api';
 import PageHeader from './PageHeader';
+import Button from './Button';
 import {
   STEAM_WORKSHOP_COLLECTION_URL,
   getSteamWorkshopItemUrl,
@@ -50,14 +51,9 @@ const SteamWorkshopGrid = () => {
         subtitle="Curious to know what mods we use? Check out the full list down below!"
       />
       <div className="flex justify-center pb-4">
-        <a
-          href={STEAM_WORKSHOP_COLLECTION_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mb-4 inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700"
-        >
+        <Button href={STEAM_WORKSHOP_COLLECTION_URL} external className="mb-4">
           View Steam Workshop Collection
-        </a>
+        </Button>
       </div>
 
       {loading ? (
@@ -86,23 +82,13 @@ const SteamWorkshopGrid = () => {
                 <p><strong>Author:</strong> {mod.creator || 'No Author'}</p>
                 <p><strong>Rating:</strong> {mod.vote_data ? (mod.vote_data.score * 100).toFixed(2) + '%' : 'No ratings'}</p>
               </div> */}
-              <div className="mt-auto pt-4 flex justify-center">
-                <a
-                  href={`/mod-ids/${mod.publishedfileid}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 mx-2"
-                >
+              <div className="mt-auto pt-4 flex justify-center gap-2">
+                <Button href={`/mod-ids/${mod.publishedfileid}`} external>
                   View Mod IDs
-                </a>
-                <a
-                  href={getSteamWorkshopItemUrl(mod.publishedfileid)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700"
-                >
+                </Button>
+                <Button href={getSteamWorkshopItemUrl(mod.publishedfileid)} external>
                   Visit Workshop Page
-                </a>
+                </Button>
               </div>
             </div>
           </div>

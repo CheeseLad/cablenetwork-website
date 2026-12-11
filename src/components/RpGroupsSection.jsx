@@ -9,8 +9,11 @@ import {
   FaClipboardList,
 } from 'react-icons/fa';
 import { RP_GROUPS } from '../config/rpGroups';
+import Button from './Button';
 
 const AUTO_ROTATE_MS = 7000;
+const OFFICIAL_GROUPS_INFO =
+  'Official Roleplay Groups are overseen and operated by Staff and Management. They carry added benefits and permissions you would not have with a regular roleplay group.';
 
 const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -117,38 +120,40 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {group.applicationUrl && (
-                          <a
-                            href={group.applicationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
-                          >
+                          <Button href={group.applicationUrl} external variant="primary">
                             <FaClipboardList className="text-lg" />
                             <span>{group.applicationLabel || 'Apply Here'}</span>
-                          </a>
+                          </Button>
                         )}
                         {group.discordUrl && (
-                          <a
-                            href={group.discordUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
-                          >
+                          <Button href={group.discordUrl} external variant="discord">
                             <FaDiscord className="text-lg" />
                             <span>Join Group Discord</span>
-                          </a>
+                          </Button>
                         )}
                       </div>
                     </div>
 
                     {group.description ? (
-                      <div className="bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
-                          About This Group
-                        </h4>
-                        <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed text-base">
-                          {group.description}
-                        </p>
+                      <div className={group.official ? 'grid grid-cols-1 md:grid-cols-5 gap-4' : ''}>
+                        <div className={`${group.official ? 'md:col-span-3 ' : ''}bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4`}>
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
+                            About This Group
+                          </h4>
+                          <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed">
+                            {group.description}
+                          </p>
+                        </div>
+                        {group.official && (
+                          <div className="md:col-span-2 bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5">
+                              Official Roleplay Groups
+                            </h4>
+                            <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed">
+                              {OFFICIAL_GROUPS_INFO}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">

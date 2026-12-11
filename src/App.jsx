@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter as Router, Route, Routes, Link, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
@@ -18,6 +18,7 @@ import ModIdsDocPage from './components/ModIdsDocPage';
 import PageTitleUpdater from './components/PageTitleUpdater';
 //import ShopPageV2 from "./components/ShopPageV2";
 import Gallery from './components/Gallery';
+import Button from './components/Button';
 // import ServerBanner from './components/ServerBanner';
 import { DOCS } from './config/docsConfig';
 
@@ -175,12 +176,9 @@ function App() {
                     <p className="text-gray-600 dark:text-[#a1a1aa] mb-8 max-w-md mx-auto">
                       The page you are looking for does not exist or has been moved.
                     </p>
-                    <Link
-                      to="/"
-                      className="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-6 rounded-lg transition duration-200"
-                    >
+                    <Button to="/">
                       Return Home
-                    </Link>
+                    </Button>
                   </div>
                 }
               />

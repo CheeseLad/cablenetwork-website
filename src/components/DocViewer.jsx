@@ -7,6 +7,7 @@ import { faSpinner, faCircleExclamation, faArrowUp } from '@fortawesome/free-sol
 import { loadMarkdownDoc, getMarkdownImageUrls } from '../utils/markdownDocs';
 import { rehypeHeadingSlugs, findElementByHash } from '../utils/markdownAnchors';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import Button from './Button';
 
 const DocViewer = ({
   docUrl,
@@ -173,13 +174,9 @@ const DocViewer = ({
                 Failed to load document
               </h3>
               <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => fetchDoc(true)}
-                  className="inline-block bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 cursor-pointer"
-                >
+                <Button onClick={() => fetchDoc(true)}>
                   Try Again
-                </button>
+                </Button>
               </div>
             </div>
           ) : (

@@ -1,7 +1,6 @@
 import React, { useMemo, useRef, useCallback, useLayoutEffect, useEffect } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { parseUnturnedRichText, simulateUnturnedColor } from '../utils/signRichText';
+import CopyButton from './CopyButton';
 
 const MIN_FONT_SIZE = 7;
 const MAX_FONT_SIZE = 220;
@@ -169,20 +168,15 @@ const SignPreview = ({ content, onCopy, copied = false }) => {
       </div>
 
       {onCopy && (
-        <button
-          type="button"
+        <CopyButton
+          label="Copy"
+          copied={copied}
           onClick={onCopy}
           disabled={isEmpty}
           aria-label={copied ? 'Copied sign code' : 'Copy sign code'}
           title={copied ? 'Copied! Paste in Unturned (Ctrl+V)' : 'Copy sign code'}
-          className={`absolute bottom-3 right-3 z-20 inline-flex items-center justify-center w-10 h-10 rounded-lg border shadow-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-            copied
-              ? 'bg-green-600 border-green-600 text-white'
-              : 'bg-white dark:bg-[#1a1a20] border-border text-gray-700 dark:text-[#fafafa] hover:border-green-500 hover:text-green-600 dark:hover:text-green-400'
-          }`}
-        >
-          <FontAwesomeIcon icon={copied ? faCheck : faCopy} className="w-4 h-4" />
-        </button>
+          className="absolute bottom-3 right-3 z-20 shadow-sm"
+        />
       )}
     </div>
   );

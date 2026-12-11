@@ -4,14 +4,14 @@ import {
   faSort,
   faSortUp,
   faSortDown,
-  faCopy,
-  faCheck,
   faSearch,
   faTimes,
 } from '@fortawesome/free-solid-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { API_URL } from '../config/api';
 import PageHeader from './PageHeader';
+import Button from './Button';
+import CopyButton from './CopyButton';
 import { DISCORD_INVITE_URL } from '../config/siteConfig';
 
 const COLUMNS = [
@@ -240,13 +240,9 @@ const ItemTable = () => {
         ) : error ? (
           <div className="text-center py-10">
             <p className="text-red-500 dark:text-red-400 mb-4">{error}</p>
-            <button
-              type="button"
-              onClick={handleRetry}
-              className="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-            >
+            <Button onClick={handleRetry}>
               Try Again
-            </button>
+            </Button>
           </div>
         ) : (
           <div>
@@ -280,26 +276,23 @@ const ItemTable = () => {
                 {AVAILABILITY_FILTERS.map((filter) => {
                   const isActive = availabilityFilter === filter.id;
                   return (
-                    <button
+                    <Button
                       key={filter.id}
-                      type="button"
+                      variant={isActive ? 'primary' : 'subtle'}
+                      size="sm"
                       onClick={() => setAvailabilityFilter(filter.id)}
                       aria-pressed={isActive}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                        isActive
-                          ? 'bg-green-600 text-white shadow-sm'
-                          : 'bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#a1a1aa] hover:bg-gray-200 dark:hover:bg-[#27272a]'
-                      }`}
+                      className="gap-1.5"
                     >
-                      {filter.label}
+                      <span>{filter.label}</span>
                       <span
-                        className={`ml-1.5 text-xs ${
+                        className={`text-xs ${
                           isActive ? 'text-green-100' : 'text-gray-500 dark:text-[#71717a]'
                         }`}
                       >
                         ({filterCounts[filter.id]})
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -343,7 +336,7 @@ const ItemTable = () => {
                           {sortBy === column.accessor ? (
                             <FontAwesomeIcon
                               icon={sortOrder === 'desc' ? faSortDown : faSortUp}
-                              className="text-green-600 dark:text-green-400"
+                              className="text-green-600"
                             />
                           ) : (
                             <FontAwesomeIcon icon={faSort} className="opacity-35" />
@@ -408,40 +401,23 @@ const ItemTable = () => {
                           <td className="p-3 whitespace-nowrap">
                             <div className="flex items-center gap-2">
                               {canBuy && (
-                                <button
-                                  type="button"
+                                <CopyButton
+                                  size="xs"
+                                  label={buyCommand}
+                                  copied={copiedKey === buyKey}
                                   onClick={() => handleCopyCommand(buyKey, buyCommand)}
                                   title={`Copy "${buyCommand}"`}
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors ${
-                                    copiedKey === buyKey
-                                      ? 'bg-green-600 text-white'
-                                      : 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50'
-                                  }`}
-                                >
-                                  <FontAwesomeIcon
-                                    icon={copiedKey === buyKey ? faCheck : faCopy}
-                                    className="text-[11px]"
-                                  />
-                                  {copiedKey === buyKey ? 'Copied!' : buyCommand}
-                                </button>
+                                />
                               )}
                               {canSell && (
-                                <button
-                                  type="button"
+                                <CopyButton
+                                  size="xs"
+                                  label={sellCommand}
+                                  variant="subtle"
+                                  copied={copiedKey === sellKey}
                                   onClick={() => handleCopyCommand(sellKey, sellCommand)}
                                   title={`Copy "${sellCommand}"`}
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors ${
-                                    copiedKey === sellKey
-                                      ? 'bg-green-600 text-white'
-                                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-[#27272a] dark:text-[#d4d4d8] dark:hover:bg-[#3f3f46]'
-                                  }`}
-                                >
-                                  <FontAwesomeIcon
-                                    icon={copiedKey === sellKey ? faCheck : faCopy}
-                                    className="text-[11px]"
-                                  />
-                                  {copiedKey === sellKey ? 'Copied!' : sellCommand}
-                                </button>
+                                />
                               )}
                               {!canBuy && !canSell && (
                                 <span className="text-xs text-gray-400 dark:text-[#71717a]">—</span>
