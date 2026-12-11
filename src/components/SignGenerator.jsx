@@ -81,6 +81,7 @@ const SignGenerator = () => {
 
   const textareaRef = useRef(null);
   const lastGradientInsertRef = useRef(0);
+  const colorCooldownRef = useRef(false);
 
   const pushHistory = useCallback((nextText, selectionStart, selectionEnd) => {
     const start = selectionStart ?? nextText.length;
@@ -174,8 +175,14 @@ const SignGenerator = () => {
     focusEndOfTextarea(endPos);
   };
 
-  const applyColorTag = (hex, named) => {
+  const handleApplyColorTag = (hex, named) => {
     setSelectedColor(hex);
+    if (colorCooldownRef.current) return;
+    colorCooldownRef.current = true;
+    setTimeout(() => {
+      colorCooldownRef.current = false;
+    }, 250);
+
     if (!compactColors && named) {
       applyWrap(`<color=${named}>`, '</color>');
     } else if (compactColors) {
@@ -438,7 +445,7 @@ const SignGenerator = () => {
                     <button
                       key={swatch.hex}
                       type="button"
-                      onClick={() => applyColorTag(swatch.hex, swatch.named)}
+                      onClick={() => handleApplyColorTag(swatch.hex, swatch.named)}
                       title={`Apply ${swatch.name} (${swatch.hex})`}
                       aria-label={`Apply color ${swatch.name}`}
                       className="w-7 h-7 rounded-md border border-black/25 dark:border-white/20 hover:scale-110 transition-transform cursor-pointer shadow-sm"
@@ -456,7 +463,7 @@ const SignGenerator = () => {
                     />
                     <button
                       type="button"
-                      onClick={() => applyColorTag(selectedColor)}
+                      onClick={() => handleApplyColorTag(selectedColor)}
                       className="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-white dark:bg-[#1a1a20] text-gray-700 dark:text-[#fafafa] hover:border-green-500 transition-colors cursor-pointer"
                     >
                       Apply

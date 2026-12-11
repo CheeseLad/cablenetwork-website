@@ -65,12 +65,16 @@ const SignPreview = ({ content, onCopy, copied = false }) => {
       return;
     }
 
+    textEl.style.overflowWrap = 'normal';
+    textEl.style.wordBreak = 'normal';
+
     let low = MIN_FONT_SIZE;
     let high = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, maxH));
     let best = MIN_FONT_SIZE;
 
     // Binary search for the largest font size that fits inside the sign face
-    for (let i = 0; i < 11; i += 1) {
+    // without breaking unbroken words (matching Unity TextMeshPro auto-sizing)
+    for (let i = 0; i < 12; i += 1) {
       const mid = (low + high) / 2;
       textEl.style.fontSize = `${mid}px`;
 
@@ -83,7 +87,13 @@ const SignPreview = ({ content, onCopy, copied = false }) => {
       }
     }
 
-    textEl.style.fontSize = `${Math.floor(best * 10) / 10}px`;
+    const finalSize = Math.floor(best * 10) / 10;
+    textEl.style.fontSize = `${finalSize}px`;
+
+    // Only fall back to breaking mid-word if even MIN_FONT_SIZE overflows horizontally
+    if (textEl.scrollWidth > maxW) {
+      textEl.style.overflowWrap = 'anywhere';
+    }
   }, [isEmpty]);
 
   useLayoutEffect(() => {
@@ -120,16 +130,16 @@ const SignPreview = ({ content, onCopy, copied = false }) => {
             ref={boxRef}
             className="absolute flex items-center justify-center overflow-hidden"
             style={{
-              top: '12%',
-              left: '15%',
-              right: '15%',
-              bottom: '37.5%',
+              top: '10.5%',
+              left: '12.5%',
+              right: '12.5%',
+              bottom: '36%',
             }}
           >
             <div
               ref={textRef}
               data-testid="sign-preview-text"
-              className="w-full break-words leading-[1.1] font-sans text-[#111111]"
+              className="w-full leading-[1.1] font-sans text-[#111111]"
               style={{ fontSize: `${DEFAULT_FONT_SIZE}px` }}
             >
               {isEmpty ? (
