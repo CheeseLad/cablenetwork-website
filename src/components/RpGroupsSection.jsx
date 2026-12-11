@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  FaDiscord,
-  FaMapMarkerAlt,
-  FaUserTie,
-  FaChevronLeft,
-  FaChevronRight,
-  FaShieldAlt,
-  FaClipboardList,
-} from 'react-icons/fa';
+  faLocationDot,
+  faUserTie,
+  faChevronLeft,
+  faChevronRight,
+  faShieldHalved,
+  faClipboardList,
+} from '@fortawesome/free-solid-svg-icons';
+import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { RP_GROUPS } from '../config/rpGroups';
 import Button from './Button';
 
@@ -68,7 +69,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                 aria-label="Previous RP group"
                 className="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 lg:-translate-x-5 z-10 cursor-pointer"
               >
-                <FaChevronLeft />
+                <FontAwesomeIcon icon={faChevronLeft} />
               </button>
               <button
                 type="button"
@@ -76,7 +77,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                 aria-label="Next RP group"
                 className="hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 lg:translate-x-5 z-10 cursor-pointer"
               >
-                <FaChevronRight />
+                <FontAwesomeIcon icon={faChevronRight} />
               </button>
             </>
           )}
@@ -98,19 +99,19 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                           <div className="flex flex-wrap items-center gap-3 mt-2.5 text-sm">
                             {group.official && (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium">
-                                <FaShieldAlt className="text-green-600 dark:text-green-400" />
+                                <FontAwesomeIcon icon={faShieldHalved} className="text-green-600 dark:text-green-400" />
                                 <span>{group.badge || 'Official Group'}</span>
                               </span>
                             )}
                             {group.owner && (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium">
-                                <FaUserTie className="text-green-600 dark:text-green-400" />
+                                <FontAwesomeIcon icon={faUserTie} className="text-green-600 dark:text-green-400" />
                                 <span>Owner: {group.owner}</span>
                               </span>
                             )}
                             {group.location && (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-[#1a1a20] text-gray-700 dark:text-[#d4d4d8] font-medium">
-                                <FaMapMarkerAlt className="text-green-600 dark:text-green-400" />
+                                <FontAwesomeIcon icon={faLocationDot} className="text-green-600 dark:text-green-400" />
                                 <span>Location: {group.location}</span>
                               </span>
                             )}
@@ -121,13 +122,13 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {group.applicationUrl && (
                           <Button href={group.applicationUrl} external variant="primary">
-                            <FaClipboardList className="text-lg" />
+                            <FontAwesomeIcon icon={faClipboardList} className="text-lg" />
                             <span>{group.applicationLabel || 'Apply Here'}</span>
                           </Button>
                         )}
                         {group.discordUrl && (
                           <Button href={group.discordUrl} external variant="discord">
-                            <FaDiscord className="text-lg" />
+                            <FontAwesomeIcon icon={faDiscord} className="text-lg" />
                             <span>Join Group Discord</span>
                           </Button>
                         )}
@@ -190,7 +191,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                 aria-label="Previous RP group"
                 className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors"
               >
-                <FaChevronLeft />
+                <FontAwesomeIcon icon={faChevronLeft} />
               </button>
 
               <div className="flex items-center gap-2" role="tablist" aria-label="Select RP group">
@@ -217,7 +218,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS }) 
                 aria-label="Next RP group"
                 className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-[#131316] text-gray-900 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20] shadow-md transition-colors"
               >
-                <FaChevronRight />
+                <FontAwesomeIcon icon={faChevronRight} />
               </button>
             </div>
           )}

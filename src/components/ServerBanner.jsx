@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FaCopy, FaCheck } from 'react-icons/fa';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { API_URL } from '../config/api';
 import Button from './Button';
 
@@ -122,10 +123,10 @@ const ServerBanner = () => {
             <span className="group-hover:underline">{address}</span>
             {copiedField === 'ip' ? (
               <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
-                <FaCheck className="text-xs" /> Copied!
+                <FontAwesomeIcon icon={faCheck} className="text-xs" /> Copied!
               </span>
             ) : (
-              <FaCopy className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
+              <FontAwesomeIcon icon={faCopy} className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
             )}
           </button>
         </p>
@@ -140,10 +141,10 @@ const ServerBanner = () => {
             <span className="group-hover:underline">{port}</span>
             {copiedField === 'port' ? (
               <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
-                <FaCheck className="text-xs" /> Copied!
+                <FontAwesomeIcon icon={faCheck} className="text-xs" /> Copied!
               </span>
             ) : (
-              <FaCopy className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
+              <FontAwesomeIcon icon={faCopy} className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
             )}
           </button>
         </p>

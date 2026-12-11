@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { FaUser, FaServer, FaStar, FaDiscord, FaSteam } from 'react-icons/fa';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faUser, faServer, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faDiscord, faSteam } from '@fortawesome/free-brands-svg-icons';
 import { API_URL } from '../config/api';
 import { DISCORD_WIDGET_URL, FOUNDED_YEAR } from '../config/siteConfig';
 
@@ -64,31 +66,31 @@ const StatsPage = () => {
   const stats = [
     {
       id: 1,
-      icon: <FaUser className="text-4xl text-green-500" />,
+      icon: <FontAwesomeIcon icon={faUser} className="text-4xl text-green-500" />,
       number: (activeUsers ?? 0).toLocaleString(),
       description: 'Unique Players',
     },
     {
       id: 2,
-      icon: <FaSteam className="text-4xl text-green-500" />,
+      icon: <FontAwesomeIcon icon={faSteam} className="text-4xl text-green-500" />,
       number: (workshopModsCount ?? 24).toLocaleString(),
       description: 'Workshop Mods',
     },
     {
       id: 3,
-      icon: <FaStar className="text-4xl text-green-500" />,
+      icon: <FontAwesomeIcon icon={faStar} className="text-4xl text-green-500" />,
       number: formatPlayTime(totalPlayTime),
       description: 'Total Playtime',
     },
     {
       id: 4,
-      icon: <FaDiscord className="text-4xl text-green-500" />,
+      icon: <FontAwesomeIcon icon={faDiscord} className="text-4xl text-green-500" />,
       number: (discordMembers ?? 0).toLocaleString(),
       description: 'Discord Members Online',
     },
     {
       id: 5,
-      icon: <FaServer className="text-4xl text-green-500" />,
+      icon: <FontAwesomeIcon icon={faServer} className="text-4xl text-green-500" />,
       number: Math.max(1, new Date().getFullYear() - FOUNDED_YEAR).toLocaleString(),
       description: 'Years Online',
     },

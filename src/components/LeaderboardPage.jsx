@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { FaUser } from "react-icons/fa";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { Filter } from "bad-words";
 import { API_URL } from "../config/api";
 
@@ -19,7 +20,7 @@ const PlayerAvatar = ({ src, alt }) => {
   if (!src || imgError) {
     return (
       <div className="w-16 h-16 rounded-full bg-green-200/70 dark:bg-[#1a1a20] flex items-center justify-center mb-4">
-        <FaUser className="text-3xl text-green-500" />
+        <FontAwesomeIcon icon={faUser} className="text-3xl text-green-500" />
       </div>
     );
   }
