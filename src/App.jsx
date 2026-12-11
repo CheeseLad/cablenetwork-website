@@ -4,6 +4,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import StatsPage from "./components/StatsPage";
+import RpGroupsSection from "./components/RpGroupsSection";
 import Footer from "./components/Footer";
 import StaffPage from "./components/StaffPage";
 import SteamWorkshopGrid from "./components/SteamWorkshopGrid";
@@ -36,6 +37,7 @@ function App() {
                     <HeroSection />
                     {/* <ServerBanner /> */}
                     <StatsPage />
+                    <RpGroupsSection />
                     <LeaderboardPage />
                   </>
                 }

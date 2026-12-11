@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FaUser, FaServer, FaStar, FaDiscord, FaSteam } from 'react-icons/fa';
 import { API_URL } from '../config/api';
-import { DISCORD_WIDGET_URL } from '../config/siteConfig';
+import { DISCORD_WIDGET_URL, FOUNDED_YEAR } from '../config/siteConfig';
 
 const StatsPage = () => {
   const [activeUsers, setActiveUsers] = useState(0);
@@ -89,13 +89,13 @@ const StatsPage = () => {
     {
       id: 5,
       icon: <FaServer className="text-4xl text-green-500" />,
-      number: '6',
+      number: Math.max(1, new Date().getFullYear() - FOUNDED_YEAR).toLocaleString(),
       description: 'Years Online',
     },
   ];
 
   return (
-    <div className="bg-white dark:bg-[#09090b] pt-10 transition-colors duration-200">
+    <div className="bg-white dark:bg-[#09090b] py-10 transition-colors duration-200">
       <div className="max-w-[88rem] mx-auto px-4">
         <h1 className="text-3xl font-bold text-gray-800 dark:text-[#fafafa] mb-8 text-center">Our Stats</h1>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
