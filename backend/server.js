@@ -6,10 +6,16 @@ const cors = require('cors');
 const axios = require('axios');
 const { InMemoryCache } = require('./cache');
 const { logger, createRequestLogger } = require('./logger');
+const {
+  buildDocsSearchIndex,
+  searchDocEntries,
+  searchEconomyItems
+} = require('./searchIndex');
 
 const app = express();
 app.set('trust proxy', 1);
 const CACHE_TTL_MS = 30 * 1000;
+const SEARCH_INDEX_TTL_MS = 15 * 60 * 1000;
 const HTTP_TIMEOUT_MS = 10000;
 const apiCache = new InMemoryCache({
   ttlMs: CACHE_TTL_MS,
@@ -186,23 +192,80 @@ app.get('/api/total-playtime', async (req, res) => {
 const ALLOWED_ITEM_SORT_COLUMNS = ['Id', 'ItemName', 'Selling', 'Buying'];
 const NUMERIC_ITEM_SORT_COLUMNS = new Set(['Id', 'Selling', 'Buying']);
 
+const ITEMS_QUERY = `
+  SELECT Id, ItemName, Selling, Buying
+  FROM CCRP_ItemShop
+`;
+
+const getItemsCached = () =>
+  apiCache.getOrSet(
+    'items',
+    () => queryPool(itemShopDb, ITEMS_QUERY),
+    { fallbackToStale: true }
+  );
+
+const getDocsSearchIndexCached = () =>
+  apiCache.getOrSet(
+    'search-docs-index',
+    () => buildDocsSearchIndex({ timeoutMs: HTTP_TIMEOUT_MS, logger }),
+    { ttlMs: SEARCH_INDEX_TTL_MS, fallbackToStale: true }
+  );
+
+app.get('/api/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 6));
+
+  if (q.length < 2) {
+    res.json({
+      query: q,
+      results: { docs: [], modIds: [], economy: [] }
+    });
+    return;
+  }
+
+  try {
+    const [docsResult, itemsResult] = await Promise.allSettled([
+      getDocsSearchIndexCached(),
+      getItemsCached()
+    ]);
+
+    const docEntries = docsResult.status === 'fulfilled' ? docsResult.value : [];
+    const items = itemsResult.status === 'fulfilled' ? itemsResult.value : [];
+
+    if (docsResult.status === 'rejected') {
+      logger.warn('Docs search index unavailable during search', {
+        requestId: req.requestId,
+        err: docsResult.reason
+      });
+    }
+    if (itemsResult.status === 'rejected') {
+      logger.warn('Items unavailable during search', {
+        requestId: req.requestId,
+        err: itemsResult.reason
+      });
+    }
+
+    const { docs, modIds } = searchDocEntries(docEntries, q, { limitPerCategory: limit });
+    const economy = searchEconomyItems(items, q, { limit });
+
+    res.json({
+      query: q,
+      results: { docs, modIds, economy }
+    });
+  } catch (err) {
+    logger.error('Error executing global search', { requestId: req.requestId, err });
+    res.status(500).json({ error: 'Search failed' });
+  }
+});
+
 app.get('/api/items', async (req, res) => {
   const { sortBy = 'Id', sortOrder = 'asc', search = '' } = req.query;
   const safeSortBy = ALLOWED_ITEM_SORT_COLUMNS.includes(sortBy) ? sortBy : 'Id';
   const safeSortOrder = String(sortOrder).toLowerCase() === 'desc' ? 'DESC' : 'ASC';
   const normalizedSearch = String(search).toLowerCase();
 
-  const query = `
-    SELECT Id, ItemName, Selling, Buying
-    FROM CCRP_ItemShop
-  `;
-
   try {
-    const allItems = await apiCache.getOrSet(
-      'items',
-      () => queryPool(itemShopDb, query),
-      { fallbackToStale: true }
-    );
+    const allItems = await getItemsCached();
 
     const filtered = normalizedSearch
       ? allItems.filter((item) => String(item.ItemName ?? '').toLowerCase().includes(normalizedSearch))
@@ -371,6 +434,15 @@ const server = app.listen(port, () => {
     logLevel: logger.level,
     logFormat: logger.format
   });
+
+  // Pre-warm the GitHub docs search index in the background
+  getDocsSearchIndexCached()
+    .then((entries) => {
+      logger.info('Docs search index warmed', { sections: entries.length });
+    })
+    .catch((err) => {
+      logger.warn('Initial docs search index warm failed', { err });
+    });
 });
 
 let isShuttingDown = false;

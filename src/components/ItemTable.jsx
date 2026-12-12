@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSort,
@@ -44,15 +45,25 @@ const isAvailablePrice = (value) => {
 
 const ItemTable = () => {
   useDocumentTitle('Item Shop Prices');
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') || '';
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useState(urlSearch);
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [sortBy, setSortBy] = useState('Id');
   const [sortOrder, setSortOrder] = useState('asc');
   const [copiedKey, setCopiedKey] = useState(null);
   const copyTimeoutRef = useRef(null);
+
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
+    if (urlSearch) {
+      setGlobalFilter(urlSearch);
+    }
+  }
 
   const loadItems = useCallback(async () => {
     const response = await fetch(`${API_URL}/api/items`);

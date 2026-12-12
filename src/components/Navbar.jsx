@@ -2,6 +2,7 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import navItems from '../navItems.json';
 import ThemeToggle from './ThemeToggle';
+import GlobalSearch, { SearchTrigger } from './GlobalSearch';
 import { SITE_LINKS } from '../config/siteConfig';
 
 const resolveHref = (item) => (item.linkKey ? SITE_LINKS[item.linkKey] : item.href);
@@ -146,8 +147,19 @@ const NavItem = ({
 const Navbar = () => {
   const { pathname } = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const timeoutRef = useRef(null);
+
+  const openSearch = useCallback(() => {
+    setIsMobileMenuOpen(false);
+    setActiveDropdown(null);
+    setIsSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setIsSearchOpen(false);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -230,9 +242,13 @@ const Navbar = () => {
               aria-hidden="true"
               className="h-9 mx-3 border-l border-border"
             />
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <SearchTrigger onClick={openSearch} />
+              <ThemeToggle />
+            </div>
           </div>
           <div className="lg:hidden flex items-center space-x-2">
+            <SearchTrigger onClick={openSearch} />
             <ThemeToggle />
             <button
               className="cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded p-1"
@@ -265,6 +281,7 @@ const Navbar = () => {
           ))}
         </div>
       )}
+      <GlobalSearch isOpen={isSearchOpen} onOpen={openSearch} onClose={closeSearch} />
     </nav>
   );
 };
