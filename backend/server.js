@@ -8,7 +8,9 @@ const { InMemoryCache } = require('./cache');
 const { logger, createRequestLogger } = require('./logger');
 
 const app = express();
+app.set('trust proxy', 1);
 const CACHE_TTL_MS = 30 * 1000;
+const HTTP_TIMEOUT_MS = 10000;
 const apiCache = new InMemoryCache({
   ttlMs: CACHE_TTL_MS,
   maxEntries: 500,
@@ -21,14 +23,9 @@ const apiKey = process.env.STEAM_API_KEY;
 const collectionId = process.env.STEAM_WORKSHOP_COLLECTION_ID;
 const UapiKey = process.env.UNTURNED_API_KEY;
 const serverID = process.env.SERVER_ID;
-const pterodactylPanelUrl = (process.env.PTERODACTYL_PANEL_URL || 'https://control.modernhosting.com').replace(/\/+$/, '');
-const pterodactylServerId = process.env.PTERODACTYL_SERVER_ID || '0110abf0';
-const pterodactylApiKey = process.env.PTERODACTYL_API_KEY;
-const playtimeFilePath = process.env.PLAYTIME_FILE_PATH || '/Servers/unturned/Rocket/Plugins/CCRP Plugin/Data/Playtime.json';
 
 
 app.use(cors());
-app.use(express.json());
 app.use(createRequestLogger(logger));
 
 const DB_QUERY_TIMEOUT_MS = 10000;
@@ -51,14 +48,6 @@ const TRANSIENT_DB_ERROR_CODES = new Set([
   'ETIMEDOUT',
   'EPIPE'
 ]);
-
-const db = mysql.createPool({
-  ...MYSQL_POOL_DEFAULTS,
-  host: process.env.UNTURNED_SERVER_DATABASE_HOST,
-  user: process.env.UNTURNED_SERVER_DATABASE_USER,
-  password: process.env.UNTURNED_SERVER_DATABASE_PASSWORD,
-  database: process.env.UNTURNED_SERVER_DATABASE_NAME
-});
 
 const getItemShopDbConfig = () => {
   if (process.env.ITEM_SHOP_DATABASE_URL) {
@@ -84,18 +73,6 @@ const getItemShopDbConfig = () => {
 };
 
 const itemShopDb = mysql.createPool(getItemShopDbConfig());
-
-db.query('SELECT 1', (err) => {
-  if (err) {
-    logger.error('MySQL connection test failed', { db: 'unturned', err });
-  } else {
-    logger.info('Connected to MySQL database via connection pool', { db: 'unturned' });
-  }
-});
-
-db.on('error', (err) => {
-  logger.error('MySQL pool error', { db: 'unturned', err });
-});
 
 itemShopDb.query('SELECT 1', (err) => {
   if (err) {
@@ -184,46 +161,25 @@ app.get('/api/active-users', async (req, res) => {
 });
 
 app.get('/api/total-playtime', async (req, res) => {
-  if (!pterodactylApiKey) {
-    logger.error('PTERODACTYL_API_KEY is not configured', { requestId: req.requestId });
-    res.status(500).json({ error: 'Playtime API key is not configured' });
-    return;
-  }
+  const query = `
+    SELECT COALESCE(SUM(PlaytimeSeconds), 0) AS totalPlayTime
+    FROM CCRP_PlayerData;
+  `;
 
   try {
     const data = await apiCache.getOrSet(
       'total-playtime',
       async () => {
-        try {
-          const response = await axios.get(
-            `${pterodactylPanelUrl}/api/client/servers/${pterodactylServerId}/files/contents`,
-            {
-              params: { file: playtimeFilePath },
-              headers: {
-                Authorization: `Bearer ${pterodactylApiKey}`,
-                Accept: 'application/json, text/plain, */*'
-              }
-            }
-          );
-
-          const players = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
-          if (!Array.isArray(players)) {
-            throw new Error('Unexpected Playtime.json format');
-          }
-
-          const totalPlayTime = players.reduce((sum, player) => sum + (Number(player?.PlayTime) || 0), 0);
-          return { totalPlayTime };
-        } catch (err) {
-          logger.error('Error fetching total playtime from Playtime.json', { requestId: req.requestId, err });
-          throw err;
-        }
+        const results = await queryPool(itemShopDb, query);
+        return { totalPlayTime: Number(results[0]?.totalPlayTime) || 0 };
       },
       { fallbackToStale: true }
     );
 
     res.json(data);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch total playtime' });
+    logger.error('Error fetching total playtime', { requestId: req.requestId, err });
+    res.status(500).json({ error: 'Database error' });
   }
 });
 
@@ -282,34 +238,44 @@ app.get('/api/items', async (req, res) => {
 
 app.get('/api/workshop-mods', async (req, res) => {
   try {
-    const mods = await apiCache.getOrSet('workshop-mods', async () => {
-      const collectionUrl = 'https://api.steampowered.com/IPublishedFileService/GetDetails/v1/';
-      const collectionResponse = await axios.get(collectionUrl, {
-        params: {
-          key: apiKey,
-          includevotes: true,
-          includechildren: true,
-          "publishedfileids[0]": collectionId
-        }
-      });
-
-      const modIds = collectionResponse.data.response.publishedfiledetails[0].children.map(child => child.publishedfileid);
-
-      const modDetailsPromises = modIds.map(modId =>
-        axios.get(collectionUrl, {
+    const mods = await apiCache.getOrSet(
+      'workshop-mods',
+      async () => {
+        const collectionUrl = 'https://api.steampowered.com/IPublishedFileService/GetDetails/v1/';
+        const collectionResponse = await axios.get(collectionUrl, {
+          timeout: HTTP_TIMEOUT_MS,
           params: {
             key: apiKey,
             includevotes: true,
-            includechildren: false,
-            "publishedfileids[0]": modId
+            includechildren: true,
+            'publishedfileids[0]': collectionId
           }
-        })
-      );
+        });
 
-      const modDetailsResponses = await Promise.all(modDetailsPromises);
+        const children = collectionResponse.data?.response?.publishedfiledetails?.[0]?.children ?? [];
+        const modIds = children.map((child) => child.publishedfileid).filter(Boolean);
+        if (modIds.length === 0) {
+          return [];
+        }
 
-      return modDetailsResponses.flatMap(response => response.data.response.publishedfiledetails);
-    });
+        const modParams = {
+          key: apiKey,
+          includevotes: true,
+          includechildren: false
+        };
+        modIds.forEach((modId, index) => {
+          modParams[`publishedfileids[${index}]`] = modId;
+        });
+
+        const modDetailsResponse = await axios.get(collectionUrl, {
+          timeout: HTTP_TIMEOUT_MS,
+          params: modParams
+        });
+
+        return modDetailsResponse.data?.response?.publishedfiledetails ?? [];
+      },
+      { fallbackToStale: true }
+    );
 
     res.json(mods);
   } catch (error) {
@@ -320,37 +286,48 @@ app.get('/api/workshop-mods', async (req, res) => {
 
 app.get('/api/server', async (req, res) => {
   try {
-    const serverData = await apiCache.getOrSet('server', async () => {
-      const response = await axios.get(`https://unturned-servers.net/api/?object=servers&element=detail&key=${UapiKey}`);
-      const data = response.data;
+    const serverData = await apiCache.getOrSet(
+      'server',
+      async () => {
+        const response = await axios.get('https://unturned-servers.net/api/', {
+          timeout: HTTP_TIMEOUT_MS,
+          params: {
+            object: 'servers',
+            element: 'detail',
+            key: UapiKey
+          }
+        });
+        const data = response.data;
 
-      if (data && data.id === serverID) {
-        return {
-          id: data.id,
-          address: data.address,
-          port: data.port,
-          hostname: data.hostname,
-          players: data.players,
-          maxplayers: data.maxplayers,
-          score: data.score,
-          rank: data.rank,
-          map: data.map,
-          is_online: data.is_online,
-          uptime: data.uptime,
-          votes: data.votes,
-          version: data.version,
-          location: data.location,
-          favorited: data.favorited,
-          last_check: data.last_check,
-          last_online: data.last_online,
-          url: data.url
-        };
-      }
+        if (data && data.id === serverID) {
+          return {
+            id: data.id,
+            address: data.address,
+            port: data.port,
+            hostname: data.hostname,
+            players: data.players,
+            maxplayers: data.maxplayers,
+            score: data.score,
+            rank: data.rank,
+            map: data.map,
+            is_online: data.is_online,
+            uptime: data.uptime,
+            votes: data.votes,
+            version: data.version,
+            location: data.location,
+            favorited: data.favorited,
+            last_check: data.last_check,
+            last_online: data.last_online,
+            url: data.url
+          };
+        }
 
-      const notFoundError = new Error('Server data not found.');
-      notFoundError.statusCode = 404;
-      throw notFoundError;
-    });
+        const notFoundError = new Error('Server data not found.');
+        notFoundError.statusCode = 404;
+        throw notFoundError;
+      },
+      { fallbackToStale: true }
+    );
 
     res.json(serverData);
   } catch (error) {
@@ -387,7 +364,7 @@ process.on('uncaughtException', (err) => {
   process.exit(1);
 });
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   logger.info('Server started', {
     port,
     cacheTtlMs: CACHE_TTL_MS,
@@ -395,3 +372,29 @@ app.listen(port, () => {
     logFormat: logger.format
   });
 });
+
+let isShuttingDown = false;
+const shutdown = (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  logger.info('Shutting down server', { signal });
+
+  apiCache.destroy();
+  server.close(() => {
+    itemShopDb.end((err) => {
+      if (err) {
+        logger.error('Error closing MySQL pool', { err });
+        process.exit(1);
+      }
+      process.exit(0);
+    });
+  });
+
+  setTimeout(() => {
+    logger.warn('Forced shutdown after timeout');
+    process.exit(1);
+  }, 10000).unref();
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

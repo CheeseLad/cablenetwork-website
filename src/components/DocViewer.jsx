@@ -254,7 +254,12 @@ const DocViewer = ({
 
                     if (href.startsWith('/') && !href.startsWith('//')) {
                       return (
-                        <Link to={href} className={linkClasses} {...props}>
+                        <Link
+                          to={href}
+                          state={{ from: location.pathname }}
+                          className={linkClasses}
+                          {...props}
+                        >
                           {children}
                         </Link>
                       );

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSteam } from '@fortawesome/free-brands-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { API_URL } from '../config/api';
 import PageHeader from './PageHeader';
@@ -82,12 +84,18 @@ const SteamWorkshopGrid = () => {
                 <p><strong>Author:</strong> {mod.creator || 'No Author'}</p>
                 <p><strong>Rating:</strong> {mod.vote_data ? (mod.vote_data.score * 100).toFixed(2) + '%' : 'No ratings'}</p>
               </div> */}
-              <div className="mt-auto pt-4 flex justify-center gap-2">
+              <div className="mt-auto pt-4 flex items-stretch justify-between gap-2">
                 <Button href={`/mod-ids/${mod.publishedfileid}`} external>
                   View Mod IDs
                 </Button>
-                <Button href={getSteamWorkshopItemUrl(mod.publishedfileid)} external>
-                  Visit Workshop Page
+                <Button
+                  href={getSteamWorkshopItemUrl(mod.publishedfileid)}
+                  external
+                  variant="blue"
+                  aria-label="Visit Workshop Page"
+                  title="Visit Workshop Page"
+                >
+                  <FontAwesomeIcon icon={faSteam} className="w-5 h-5 text-white" aria-hidden="true" />
                 </Button>
               </div>
             </div>

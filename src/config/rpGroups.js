@@ -52,6 +52,17 @@ export const RP_GROUPS = [
       'Olympia Industrial Zone',
     discordUrl: 'https://discord.gg/j8jzmcyucX',
   },
+  {
+    id: 'the-bums',
+    name: 'The Bums',
+    owner: 'Goose',
+    purpose:
+      'To provide a light in the darkness, a beacon amongst the chaos, to all individuals that would consider themselves to be \'unloved\'. We have no creed, or purpose. We have no morals, or ethics. We are the homeless.',
+    backstory:
+      'Founded by two homeless people that made Rainbridge Island their home, the group colloquially called \'the bums\' has expanded into a massive network of criminal, unhoused and otherwise degenerate Washington citizens looking for a community that won\'t judge them for who they are.',
+    location: 'Town at Rainbridge',
+    discordUrl: 'https://discord.gg/HsFBtY4pXM',
+  },
 ];
 
 export default RP_GROUPS;

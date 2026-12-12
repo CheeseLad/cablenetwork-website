@@ -1,5 +1,7 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import DocViewer from './DocViewer';
 import { getModIdDoc } from '../config/docsConfig';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -9,7 +11,29 @@ import { getSteamWorkshopItemUrl } from '../config/siteConfig';
 
 const ModIdsDocPage = () => {
   const { modId } = useParams();
+  const location = useLocation();
   const doc = getModIdDoc(modId);
+
+  const cameFromModIdsList = (() => {
+    const stateFrom = location.state?.from;
+    if (typeof stateFrom === 'string') {
+      return stateFrom.replace(/\/+$/, '') === '/mod-ids-list';
+    }
+    if (typeof document !== 'undefined' && document.referrer) {
+      try {
+        const refUrl = new URL(document.referrer);
+        if (refUrl.origin === window.location.origin) {
+          return refUrl.pathname.replace(/\/+$/, '') === '/mod-ids-list';
+        }
+      } catch {
+        // ignore invalid referrer
+      }
+    }
+    return false;
+  })();
+
+  const backTo = cameFromModIdsList ? '/mod-ids-list' : '/mods';
+  const backLabel = cameFromModIdsList ? 'Back to Mod IDs List' : 'Back to Workshop Mods';
 
   useDocumentTitle(doc ? doc.title : 'Mod IDs Not Found');
 
@@ -27,8 +51,8 @@ const ModIdsDocPage = () => {
             .
           </PageHeader>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button to="/mods">
-              Back to Workshop Mods
+            <Button to={backTo}>
+              {backLabel}
             </Button>
             {isNumericId && (
               <Button href={getSteamWorkshopItemUrl(modId)} external variant="subtle">
@@ -46,10 +70,11 @@ const ModIdsDocPage = () => {
       <div className="container mx-auto px-4 pt-6">
         <div className="max-w-5xl mx-auto">
           <Link
-            to="/mods"
-            className="inline-flex items-center text-sm font-medium text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 transition-colors"
+            to={backTo}
+            className="inline-flex items-center gap-2 text-sm font-medium text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 transition-colors"
           >
-            &larr; Back to Workshop Mods
+            <FontAwesomeIcon icon={faArrowLeft} className="w-3.5 h-3.5" aria-hidden="true" />
+            {backLabel}
           </Link>
         </div>
       </div>

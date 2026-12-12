@@ -1,4 +1,4 @@
-# Use the official Node.js:lst runtime as a base image
+# Use the official Node.js Alpine runtime as a base image
 FROM node:26-alpine
 
 # Set the working directory in the container
@@ -7,11 +7,13 @@ WORKDIR /app
 # Copy package.json and package-lock.json to the working directory
 COPY package*.json ./
 
-# Install the dependencies
-RUN npm install
+# Install production dependencies reproducibly
+RUN npm ci --omit=dev
 
 # Copy the rest of the application code to the working directory
 COPY . .
 
-# Tell docker what command will start the application
-CMD [ "npm", "start" ]
+EXPOSE 5000
+
+# Run node directly so SIGTERM/SIGINT reach the process
+CMD ["node", "server.js"]
