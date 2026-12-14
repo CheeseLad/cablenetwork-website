@@ -8,7 +8,7 @@ describe('Gallery', () => {
     render(<Gallery />);
 
     const gridImages = screen.getAllByAltText(/^Server gallery screenshot \d+$/);
-    expect(gridImages.length).toBe(20);
+    expect(gridImages.length).toBe(24);
     for (const img of gridImages) {
       expect(img.getAttribute('src')).toMatch(/^\/gallery\/thumbs\/\d+\.webp$/);
     }

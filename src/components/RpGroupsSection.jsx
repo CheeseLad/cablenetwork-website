@@ -207,13 +207,23 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {group.applicationUrl && (
-                          <Button href={group.applicationUrl} external variant="primary">
+                          <Button
+                            href={group.applicationUrl}
+                            external
+                            variant="primary"
+                            aria-label={`${group.applicationLabel || 'Apply Here'} for ${group.name}`}
+                          >
                             <FontAwesomeIcon icon={faClipboardList} className="text-lg" />
                             <span>{group.applicationLabel || 'Apply Here'}</span>
                           </Button>
                         )}
                         {group.discordUrl && (
-                          <Button href={group.discordUrl} external variant="discord">
+                          <Button
+                            href={group.discordUrl}
+                            external
+                            variant="discord"
+                            aria-label={`Join Group Discord for ${group.name}`}
+                          >
                             <FontAwesomeIcon icon={faDiscord} className="text-lg" />
                             <span>Join Group Discord</span>
                           </Button>
@@ -280,7 +290,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
                 <FontAwesomeIcon icon={faChevronLeft} />
               </button>
 
-              <div className="flex items-center gap-2" role="tablist" aria-label="Select RP group">
+              <div className="flex items-center" role="tablist" aria-label="Select RP group">
                 {groups.map((group, idx) => (
                   <button
                     key={group.id || idx}
@@ -289,12 +299,17 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
                     aria-selected={idx === safeIndex}
                     aria-label={`Show ${group.name}`}
                     onClick={() => setActiveIndex(idx)}
-                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                      idx === safeIndex
-                        ? 'w-8 bg-white dark:bg-[#131316]'
-                        : 'w-2.5 bg-white/45 hover:bg-white/75 dark:bg-[#131316]/45 dark:hover:bg-[#131316]/75'
-                    }`}
-                  />
+                    className="group min-w-6 h-6 px-1 inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block h-2.5 rounded-full transition-all ${
+                        idx === safeIndex
+                          ? 'w-8 bg-white dark:bg-[#131316]'
+                          : 'w-2.5 bg-white/45 group-hover:bg-white/75 dark:bg-[#131316]/45 dark:group-hover:bg-[#131316]/75'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
 

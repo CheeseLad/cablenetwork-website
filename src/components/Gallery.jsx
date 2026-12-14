@@ -3,32 +3,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import PageHeader from "./PageHeader";
 import { DISCORD_INVITE_URL } from "../config/siteConfig";
-
-const galleryImageIds = [
-  "1",
-  "3",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "15",
-  "22",
-  "23",
-  "24",
-  "25",
-  "26",
-  "29",
-  "31",
-  "36",
-  "100",
-];
-
-const getThumbnailSrc = (id) => `/gallery/thumbs/${id}.webp`;
-const getFullImageSrc = (id) => `/gallery/${id}.png`;
+import {
+  galleryImageIds,
+  getGalleryThumbnailSrc as getThumbnailSrc,
+  getGalleryFullImageSrc as getFullImageSrc,
+} from "../config/galleryImages";
 
 const Gallery = () => {
   const [selectedIndex, setSelectedIndex] = useState(null);

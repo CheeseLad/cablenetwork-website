@@ -1,0 +1,35 @@
+# Cable Creative Roleplay
+
+> Founded in 2020, Cable Creative Roleplay (Cable Network) is an Unturned Creative Roleplay server offering custom plugins such as Economy, Crypto, and Garages, community roleplay groups, and player tools.
+
+## Server Overview
+
+- [Home](https://cablenetwork.online/): Live server status, player count, stats, roleplay groups, donators, and leaderboards.
+- [Staff](https://cablenetwork.online/staff): Meet the Cable Creative Roleplay staff team.
+- [Gallery](https://cablenetwork.online/gallery): Community screenshots from the server.
+
+## Guides & Rules
+
+- [Server Rules](https://cablenetwork.online/server-rules): Official in-game server rules.
+- [Discord Rules](https://cablenetwork.online/discord-rules): Rules for the Cable Network Discord community.
+- [Commands](https://cablenetwork.online/commands): Reference list of available in-game server commands.
+- [Economy Guide](https://cablenetwork.online/economy-guide): How the server economy works.
+- [Crypto Guide](https://cablenetwork.online/crypto-guide): Guide to the server's cryptocurrency plugin.
+- [Black Market](https://cablenetwork.online/black-market): Information about the in-game Black Market.
+- [Bypasses](https://cablenetwork.online/bypasses): Documentation on server bypasses.
+- [Donation Info](https://cablenetwork.online/donation-info): Details on supporting the server and donator perks.
+
+## Tools & IDs
+
+- [Economy Item Table](https://cablenetwork.online/economy): Searchable table of buyable and sellable items with copyable `/buy` and `/sell` commands.
+- [Workshop Mods](https://cablenetwork.online/mods): Full list of Steam Workshop mods used on the server.
+- [Mod IDs List](https://cablenetwork.online/mod-ids-list): Index of item and vehicle IDs for installed mods.
+- [Unturned IDs](https://cablenetwork.online/unturned-ids): Vanilla Unturned item and vehicle IDs reference.
+- [Sign Generator](https://cablenetwork.online/sign-generator): Interactive rich-text sign generator and preview tool for Unturned signs.
+- [Permission Generator](https://cablenetwork.online/permission-generator): Tool for generating RocketMod / plugin permission configurations.
+
+## Community
+
+- [Discord](https://discord.gg/cable-network-702877615136178326): Official Cable Network Discord server.
+- [Store](https://cable-network.tebex.store): Official Tebex server store.
+- [Steam Workshop Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3815472176): Server Steam Workshop mod collection.

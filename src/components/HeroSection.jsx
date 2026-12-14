@@ -1,15 +1,23 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import SlickSlider from 'react-slick';
+import 'slick-carousel/slick/slick.css';
 import ServerBanner from './ServerBanner';
+import { getRandomGalleryThumbnails } from '../config/galleryImages';
 
 const Slider = SlickSlider?.default ?? SlickSlider;
-const background1 = '/backgrounds/background1.jpg';
-const background2 = '/backgrounds/background2.jpg';
-const background3 = '/backgrounds/background3.png';
+const HERO_IMAGE_COUNT = 5;
 
 const HeroSection = () => {
+  const [playerCount, setPlayerCount] = useState(null);
+  const [heroImages] = useState(() => getRandomGalleryThumbnails(HERO_IMAGE_COUNT));
+
+  const handleServerData = useCallback((data) => {
+    if (data && data.players !== undefined && data.players !== null) {
+      setPlayerCount(data.players);
+    }
+  }, []);
   const backgroundSliderSettings = {
-    dots: true,
+    dots: false,
     infinite: true,
     speed: 500,
     fade: true,
@@ -32,9 +40,9 @@ const HeroSection = () => {
   return (
     <div className="relative pb-10 pt-20 overflow-hidden bg-gradient-to-r from-green-400 to-green-500">
       <Slider {...backgroundSliderSettings} className="absolute top-0 left-0 w-full h-full">
-        <div className="bg-cover bg-center h-full" style={{ backgroundImage: `url(${background1})` }}></div>
-        <div className="bg-cover bg-center h-full" style={{ backgroundImage: `url(${background2})` }}></div>
-        <div className="bg-cover bg-center h-full" style={{ backgroundImage: `url(${background3})` }}></div>
+        {heroImages.map((src) => (
+          <div key={src} className="bg-cover bg-center h-full" style={{ backgroundImage: `url(${src})` }}></div>
+        ))}
       </Slider>
 
       <div className="flex flex-col 2xl:flex-row justify-center items-center 2xl:items-stretch gap-4 h-full relative z-10 px-4">
@@ -45,23 +53,29 @@ const HeroSection = () => {
             <p className="text-lg text-gray-700 dark:text-[#a1a1aa]">
             Founded in 2020, Cable Creative Roleplay has been the go-to place for fans of creative roleplay. We offer an experience like no other, with multiple different roleplay opportunities available to you. You can play around with plugins such as Crypto & Garages, and also get involved with the community by joining some of the many groups we have on offer. Come join us to find out more!
             </p>
+            {playerCount !== null && (
+              <p className="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
+                {playerCount} {Number(playerCount) === 1 ? 'Player' : 'Players'} Currently Online
+              </p>
+            )}
           </div>
           
-          <div className="w-full md:w-[55%]">
-            <Slider {...screenshotSliderSettings}>
-              <div>
-                <img src={background1} alt="Screenshot 1" className="w-full h-64 sm:h-72 md:h-80 2xl:h-[330px] object-cover rounded-lg shadow-md"/>
-              </div>
-              <div>
-                <img src={background2} alt="Screenshot 2" className="w-full h-64 sm:h-72 md:h-80 2xl:h-[330px] object-cover rounded-lg shadow-md"/>
-              </div>
-              <div>
-                <img src={background3} alt="Screenshot 3" className="w-full h-64 sm:h-72 md:h-80 2xl:h-[330px] object-cover rounded-lg shadow-md"/>
-              </div>
+          <div className="w-full md:w-[55%] min-w-0 overflow-hidden rounded-lg leading-none cursor-grab active:cursor-grabbing select-none">
+            <Slider {...screenshotSliderSettings} className="-mx-px">
+              {heroImages.map((src, index) => (
+                <div key={src} className="overflow-hidden">
+                  <img
+                    src={src}
+                    alt={`Screenshot ${index + 1}`}
+                    draggable={false}
+                    className="block w-full h-64 sm:h-72 md:h-80 2xl:h-[330px] object-cover scale-[1.01]"
+                  />
+                </div>
+              ))}
             </Slider>
           </div>
         </div>
-        <ServerBanner />
+        <ServerBanner onServerData={handleServerData} />
       </div>
     </div>
   );

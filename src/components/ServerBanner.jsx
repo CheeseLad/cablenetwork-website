@@ -5,7 +5,7 @@ import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { API_URL } from '../config/api';
 import Button from './Button';
 
-const ServerBanner = () => {
+const ServerBanner = ({ onServerData }) => {
   const [serverData, setServerData] = useState(null);
   const [workshopModCount, setWorkshopModCount] = useState(null);
   const [copiedField, setCopiedField] = useState(null);
@@ -33,6 +33,7 @@ const ServerBanner = () => {
 
         setServerData(data);
         setStatus(data.is_online === '1' ? 'online' : 'offline');
+        onServerData?.(data);
       } catch {
         setError('Failed to fetch server data.');
       } finally {
@@ -53,7 +54,7 @@ const ServerBanner = () => {
 
     fetchServerData();
     fetchWorkshopModCount();
-  }, []);
+  }, [onServerData]);
 
   if (loading) {
     return (

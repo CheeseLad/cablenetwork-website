@@ -79,3 +79,9 @@ body {
   content: "" !important;
   display: none !important;
 }
+
+/* Remove focus outline on slick carousel slides when clicking or dragging */
+.slick-slider :focus,
+.slick-slider:focus {
+  outline: none;
+}
