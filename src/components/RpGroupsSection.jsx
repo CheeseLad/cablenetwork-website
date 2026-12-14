@@ -136,9 +136,6 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
             onFocusCapture={() => setIsPaused(true)}
             onBlurCapture={() => setIsPaused(false)}
           >
-            <div className="text-center mb-4">
-              <h2 className="text-3xl font-bold text-white dark:text-[#131316]">Our Roleplay Groups</h2>
-            </div>
 
             <div className="relative md:px-14">
               {hasMultiple && (
@@ -228,7 +225,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
                       <div className={group.official ? 'grid grid-cols-1 md:grid-cols-5 gap-4' : ''}>
                         <div className={`${group.official ? 'md:col-span-3 ' : ''}bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4`}>
                           <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
-                            About This Group
+                            About This Roleplay Group
                           </h4>
                           <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                             {group.description}
@@ -249,7 +246,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
                       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div className="md:col-span-2 bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
-                            Group Purpose
+                            Roleplay Group Purpose
                           </h4>
                           <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                             {group.purpose}
@@ -258,7 +255,7 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
 
                         <div className="md:col-span-3 bg-gray-50 dark:bg-[#1a1a20] rounded-lg p-4">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-1.5 cursor-text select-text">
-                            Group Backstory
+                            Roleplay Group Backstory
                           </h4>
                           <p className="text-gray-700 dark:text-[#d4d4d8] leading-relaxed cursor-text select-text">
                             {group.backstory}
@@ -315,9 +312,6 @@ const RpGroupsSection = ({ groups = RP_GROUPS, autoRotateMs = AUTO_ROTATE_MS, do
           </div>
 
           <div className="lg:col-span-4 xl:col-span-3 min-w-0">
-            <div className="text-center mb-4">
-              <h2 className="text-3xl font-bold text-white dark:text-[#131316]">Our Donators</h2>
-            </div>
             <DonatorsCard donators={donators} />
           </div>
         </div>

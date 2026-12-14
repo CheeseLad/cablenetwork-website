@@ -1,9 +1,17 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCartShopping } from '@fortawesome/free-solid-svg-icons';
+import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import navItems from '../navItems.json';
 import ThemeToggle from './ThemeToggle';
 import GlobalSearch, { SearchTrigger } from './GlobalSearch';
 import { SITE_LINKS } from '../config/siteConfig';
+
+const EXTERNAL_ICONS = {
+  store: faCartShopping,
+  discord: faDiscord,
+};
 
 const resolveHref = (item) => (item.linkKey ? SITE_LINKS[item.linkKey] : item.href);
 
@@ -32,9 +40,9 @@ const NavItem = ({
     item.items.some((subItem) => !subItem.external && isPathActive(subItem.href, pathname));
 
   const commonClasses = `
-    group py-2 px-4 font-semibold hover:text-green-500 dark:hover:text-green-400 transition duration-300
+    group py-2 font-semibold hover:text-green-500 dark:hover:text-green-400 transition duration-300
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded
-    ${isMobile ? 'block w-full text-left' : 'inline-block relative'}
+    ${isMobile ? 'block w-full px-4 text-left' : 'inline-block relative px-2.5 2xl:px-4 whitespace-nowrap'}
   `;
 
   const activeTextClass =
@@ -76,9 +84,24 @@ const NavItem = ({
           href={resolveHref(item)}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={item.name}
+          title={item.name}
           className={`${commonClasses} text-gray-500 dark:text-[#a1a1aa]`}
         >
-          {item.name}
+          {!isMobile && EXTERNAL_ICONS[item.linkKey] ? (
+            <>
+              <span className="inline-flex items-center xl:hidden">
+                <FontAwesomeIcon
+                  icon={EXTERNAL_ICONS[item.linkKey]}
+                  className="w-5 h-5"
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="hidden xl:inline">{item.name}</span>
+            </>
+          ) : (
+            item.name
+          )}
           {!isMobile && (
             <span className="absolute bottom-0 left-0 w-full h-1 bg-green-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
           )}
@@ -213,7 +236,7 @@ const Navbar = () => {
               <span className="font-semibold text-gray-500 dark:text-[#fafafa] text-lg whitespace-nowrap">Cable Creative RP</span>
             </Link>
           </div>
-          <div className="hidden lg:flex items-center space-x-1">
+          <div className="hidden min-[1120px]:flex items-center space-x-1">
             {navItems.map((item, index) => {
               const isFirstExternal = item.external && !navItems[index - 1]?.external;
               return (
@@ -221,7 +244,7 @@ const Navbar = () => {
                   {isFirstExternal && (
                     <span
                       aria-hidden="true"
-                      className="h-9 mx-3 border-l border-border"
+                      className="h-9 mx-2 2xl:mx-3 border-l border-border"
                     />
                   )}
                   <NavItem
@@ -240,14 +263,14 @@ const Navbar = () => {
             })}
             <span
               aria-hidden="true"
-              className="h-9 mx-3 border-l border-border"
+              className="h-9 mx-2 2xl:mx-3 border-l border-border"
             />
             <div className="flex items-center gap-2">
               <SearchTrigger onClick={openSearch} />
               <ThemeToggle />
             </div>
           </div>
-          <div className="lg:hidden flex items-center space-x-2">
+          <div className="min-[1120px]:hidden flex items-center space-x-2">
             <SearchTrigger onClick={openSearch} />
             <ThemeToggle />
             <button
@@ -264,7 +287,7 @@ const Navbar = () => {
         </div>
       </div>
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-white dark:bg-[#131316] shadow-lg z-20 border-t border-border">
+        <div className="min-[1120px]:hidden bg-white dark:bg-[#131316] shadow-lg z-20 border-t border-border">
           {navItems.map((item) => (
             <NavItem
               key={item.name}
