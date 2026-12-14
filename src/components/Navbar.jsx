@@ -210,7 +210,7 @@ const Navbar = () => {
               className="flex items-center py-4 px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded"
             >
               <img src="/logo512.png" alt="Logo" className="h-10 w-10 mr-2"/>
-              <span className="font-semibold text-gray-500 dark:text-[#fafafa] text-lg whitespace-nowrap">Cable Creative Roleplay</span>
+              <span className="font-semibold text-gray-500 dark:text-[#fafafa] text-lg whitespace-nowrap">Cable Creative RP</span>
             </Link>
           </div>
           <div className="hidden lg:flex items-center space-x-1">

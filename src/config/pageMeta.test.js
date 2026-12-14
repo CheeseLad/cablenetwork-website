@@ -36,7 +36,7 @@ describe('pageMeta', () => {
 
   test('includes mod-ids routes for every configured workshop mod document', () => {
     const modDocs = Object.values(MOD_ID_DOCS);
-    expect(modDocs.length).toBe(24);
+    expect(modDocs.length).toBe(33);
 
     for (const doc of modDocs) {
       const route = `/mod-ids/${doc.id}`;

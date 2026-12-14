@@ -17,8 +17,8 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-200 dark:bg-[#131316] shadow-lg mt-auto border-t border-border transition-colors duration-200">
-      <div className="block py-1 bg-green-500"></div>
+    <footer className="bg-gray-200 dark:bg-[#131316] shadow-lg mt-auto transition-colors duration-200">
+      <div className="block py-1 bg-gradient-to-r from-green-400 to-green-500"></div>
       <div className="max-w-6xl mx-auto px-4 py-4">
         <div className="text-center mb-4">
           <p className="text-gray-500 dark:text-[#a1a1aa]">

@@ -14,12 +14,19 @@ const createModIdDoc = (workshopId, slug, name) => ({
 });
 
 export const MOD_ID_DOCS = {
-  '3841165877': createModIdDoc('3841165877', 'ccrp-washington-map', 'CCRP Washington Map [2026]'),
+  '3852231315': createModIdDoc('3852231315', 'administrator-sit-ui', 'Administrator Sit UI'),
+  '3711646503': createModIdDoc('3711646503', 'california-2-assets', 'California 2 Assets'),
+  '3829046137': createModIdDoc('3829046137', 'ccrp-npcs', 'CCRP NPCs'),
+  '3852306395': createModIdDoc('3852306395', 'ccrp-washington-map-2-0', 'CCRP Washington map 2.0'),
+  '2741976114': createModIdDoc('2741976114', 'city-expansion-2', "City Expansion 2 (Fixed ID's)"),
   '1717095606': createModIdDoc('1717095606', 'creator-tools', 'Creator Tools'),
-  '3587307200': createModIdDoc('3587307200', 'furniture-mod', 'Furniture Mod'),
+  '2336509758': createModIdDoc('2336509758', 'downtown-expansion-08-03-2026', 'Downtown Expansion 08.03.2026'),
   '2219704835': createModIdDoc('2219704835', 'furniture-reupload', 'Furniture Reupload'),
   '3766104126': createModIdDoc('3766104126', 'gotti-x-vesyn-money-pack', 'Gotti X Vesyn Money Pack'),
+  '1753131903': createModIdDoc('1753131903', 'hawaii-assets', 'Hawaii Assets'),
   '1889266126': createModIdDoc('1889266126', 'invisible-backpack-mod', 'Invisible Backpack Mod'),
+  '2812497760': createModIdDoc('2812497760', 'large-n-lazy-object-pack-v-1-0-5', "[MILITARY & MORE!] Large N' Lazy Object Pack | V 1.0.5"),
+  '3587307200': createModIdDoc('3587307200', 'mark-furniture-mod', 'Mark Furniture Mod'),
   '2847551833': createModIdDoc('2847551833', 'modern-weapons-armory-3-0', '[Poland Update 3.7.1]Modern Weapons Armory 3.0'),
   '1232252658': createModIdDoc('1232252658', 'more-farming-mod', 'More Farming Mod'),
   '3829352782': createModIdDoc('3829352782', 'multiple-structure-re-upload', 'Multiple Structure Re-Upload'),
@@ -27,13 +34,15 @@ export const MOD_ID_DOCS = {
   '2261423341': createModIdDoc('2261423341', 'nylexs-liferp-content', "Nylex's LifeRP Content"),
   '3823175498': createModIdDoc('3823175498', 'ogndrugs-re-upload', 'OGNDrugs Re-Upload'),
   '3364119515': createModIdDoc('3364119515', 'origami-motors', 'Origami Motors'),
+  '2255493841': createModIdDoc('2255493841', 'prison-expansion', 'Prison Expansion'),
   '2155617699': createModIdDoc('2155617699', 'rantzzzs-suit-mod', "RantzZz's Suit Mod [3.28+]"),
+  '2398410955': createModIdDoc('2398410955', 'residential-expansion', 'Residential Expansion'),
   '3567498057': createModIdDoc('3567498057', 'simple-vehicles', 'Simple Vehicles [Update 3 Out now!]'),
   '2069342497': createModIdDoc('2069342497', 'survivors-expansion', "Survivor's Expansion"),
   '3234810123': createModIdDoc('3234810123', 'the-traffic-cone-mod', 'The Traffic Cone Mod'),
   '3392401253': createModIdDoc('3392401253', 'turtles-storages', "Turtle's Storages (Safes, Chests, Lockers)"),
   '2733414838': createModIdDoc('2733414838', 'tyrants-camping-mod', "Tyrant's Camping mod"),
-  '3848934288': createModIdDoc('3848934288', 'uvantage-furniture', 'UVantage Furniture'),
+  '3849879019': createModIdDoc('3849879019', 'uvantagefurniture-ccrp', 'UVantageFurniture CCRP'),
   '2972744435': createModIdDoc('2972744435', 'vanilla-architecture-by-jp-beta', 'Vanilla Architecture by Jp BETA'),
   '2365700338': createModIdDoc('2365700338', 'vanilla-vehicles-2-r', 'Vanilla Vehicles 2 R.'),
   '3763565629': createModIdDoc('3763565629', 've-clothing-more', 'VE Clothing +More'),
@@ -41,6 +50,9 @@ export const MOD_ID_DOCS = {
 };
 
 const MOD_ID_SLUG_ALIASES = {
+  'ccrp-washington-map': '3852306395',
+  'furniture-mod': '3587307200',
+  'uvantage-furniture': '3849879019',
   'vanilla-architecture-by-jp': '2972744435'
 };
 

@@ -9,17 +9,15 @@ import Footer from "./components/Footer";
 import StaffPage from "./components/StaffPage";
 import SteamWorkshopGrid from "./components/SteamWorkshopGrid";
 import LeaderboardPage from "./components/LeaderboardPage";
+import PlayerCountChart from "./components/PlayerCountChart";
 import ItemTable from "./components/ItemTable";
-//import ShopPage from "./components/ShopPage";
 import PermissionGenerator from "./components/PermissionGenerator";
 import SignGenerator from "./components/SignGenerator";
 import DocViewer from './components/DocViewer';
 import ModIdsDocPage from './components/ModIdsDocPage';
 import PageTitleUpdater from './components/PageTitleUpdater';
-//import ShopPageV2 from "./components/ShopPageV2";
 import Gallery from './components/Gallery';
 import Button from './components/Button';
-// import ServerBanner from './components/ServerBanner';
 import { DOCS } from './config/docsConfig';
 
 function App() {
@@ -36,10 +34,10 @@ function App() {
                 element={
                   <>
                     <HeroSection />
-                    {/* <ServerBanner /> */}
                     <StatsPage />
                     <RpGroupsSection />
                     <LeaderboardPage />
+                    {/* <PlayerCountChart /> */}
                   </>
                 }
               />
