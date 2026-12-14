@@ -1,29 +1,34 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import PageHeader from "./PageHeader";
 import { DISCORD_INVITE_URL } from "../config/siteConfig";
 
-const galleryImages = [
-  "1.png",
-  "3.png",
-  "5.png",
-  "6.png",
-  "7.png",
-  "8.png",
-  "9.png",
-  "10.png",
-  "11.png",
-  "12.png",
-  "15.png",
-  "22.png",
-  "23.png",
-  "24.png",
-  "25.png",
-  "26.png",
-  "29.png",
-  "31.png",
-  "36.png",
-  "100.png",
+const galleryImageIds = [
+  "1",
+  "3",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "15",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "29",
+  "31",
+  "36",
+  "100",
 ];
+
+const getThumbnailSrc = (id) => `/gallery/thumbs/${id}.webp`;
+const getFullImageSrc = (id) => `/gallery/${id}.png`;
 
 const Gallery = () => {
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -31,12 +36,12 @@ const Gallery = () => {
   const closeLightbox = useCallback(() => setSelectedIndex(null), []);
   const showPrevious = useCallback(() => {
     setSelectedIndex((prev) =>
-      prev === null ? null : (prev - 1 + galleryImages.length) % galleryImages.length
+      prev === null ? null : (prev - 1 + galleryImageIds.length) % galleryImageIds.length
     );
   }, []);
   const showNext = useCallback(() => {
     setSelectedIndex((prev) =>
-      prev === null ? null : (prev + 1) % galleryImages.length
+      prev === null ? null : (prev + 1) % galleryImageIds.length
     );
   }, []);
 
@@ -53,7 +58,7 @@ const Gallery = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedIndex, closeLightbox, showPrevious, showNext]);
 
-  const selectedImage = selectedIndex !== null ? galleryImages[selectedIndex] : null;
+  const selectedImage = selectedIndex !== null ? galleryImageIds[selectedIndex] : null;
 
   return (
     <div className="bg-white dark:bg-[#09090b] py-8 transition-colors duration-200">
@@ -71,17 +76,18 @@ const Gallery = () => {
           !
         </PageHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {galleryImages.map((file, index) => (
+          {galleryImageIds.map((id, index) => (
             <button
-              key={file}
+              key={id}
               type="button"
               onClick={() => setSelectedIndex(index)}
               className="group cursor-pointer overflow-hidden rounded-lg shadow-lg border-2 border-border hover:border-green-500 dark:hover:border-green-500 bg-gray-100 dark:bg-[#131316] hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-green-500"
             >
               <img
-                src={`/gallery/${file}`}
+                src={getThumbnailSrc(id)}
                 alt={`Server gallery screenshot ${index + 1}`}
                 loading="lazy"
+                decoding="async"
                 className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-200"
               />
             </button>
@@ -95,7 +101,7 @@ const Gallery = () => {
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
-          aria-label={`Server gallery screenshot ${selectedIndex + 1} of ${galleryImages.length}`}
+          aria-label={`Server gallery screenshot ${selectedIndex + 1} of ${galleryImageIds.length}`}
         >
           <button
             type="button"
@@ -122,9 +128,10 @@ const Gallery = () => {
           </button>
 
           <img
-            src={`/gallery/${selectedImage}`}
+            key={selectedImage}
+            src={getFullImageSrc(selectedImage)}
             alt={`Full size server gallery screenshot ${selectedIndex + 1}`}
-            className="max-h-[88vh] max-w-[88vw] rounded-lg shadow-2xl object-contain"
+            className="max-h-[88vh] max-w-[88vw] shadow-2xl object-contain"
             onClick={(e) => e.stopPropagation()}
           />
 
@@ -141,10 +148,21 @@ const Gallery = () => {
           </button>
 
           <div
-            className="fixed bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/60 text-white text-sm font-medium"
+            className="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2"
             onClick={(e) => e.stopPropagation()}
           >
-            {selectedIndex + 1} / {galleryImages.length}
+            <div className="px-3 py-1 rounded-full bg-black/60 text-white text-sm font-medium">
+              {selectedIndex + 1} / {galleryImageIds.length}
+            </div>
+            <a
+              href={getFullImageSrc(selectedImage)}
+              download={`gallery-${selectedImage}.png`}
+              aria-label="Download full-quality image"
+              title="Download PNG"
+              className="w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-colors focus:outline-none"
+            >
+              <FontAwesomeIcon icon={faDownload} className="text-xs" />
+            </a>
           </div>
         </div>
       )}
