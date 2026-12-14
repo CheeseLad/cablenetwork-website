@@ -1,18 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
-import { Filter } from "bad-words";
 import { API_URL } from "../config/api";
-
-const profanityFilter = new Filter();
-
-const filterProfanity = (name) => {
-  try {
-    return profanityFilter.clean(name || "Anonymous");
-  } catch {
-    return name || "Anonymous";
-  }
-};
 
 const PlayerAvatar = ({ src, alt }) => {
   const [imgError, setImgError] = useState(false);
@@ -69,7 +58,7 @@ const LeaderboardPage = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {leaderboard.map((player, index) => {
-              const displayName = filterProfanity(player.SteamName || player.CharacterName);
+              const displayName = player.SteamName || player.CharacterName || "Anonymous";
               return (
                 <div
                   key={player.SteamID || index}

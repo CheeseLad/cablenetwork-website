@@ -4,6 +4,7 @@ const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
 const axios = require('axios');
+const { Filter } = require('bad-words');
 const { InMemoryCache } = require('./cache');
 const { logger, createRequestLogger } = require('./logger');
 const {
@@ -14,6 +15,16 @@ const {
 
 const app = express();
 app.set('trust proxy', 1);
+const profanityFilter = new Filter();
+
+function filterProfanity(name) {
+  if (!name) return name;
+  try {
+    return profanityFilter.clean(String(name));
+  } catch {
+    return name;
+  }
+}
 const CACHE_TTL_MS = 30 * 1000;
 const SEARCH_INDEX_TTL_MS = 15 * 60 * 1000;
 const HTTP_TIMEOUT_MS = 10000;
@@ -134,7 +145,13 @@ app.get('/api/leaderboard', async (req, res) => {
   try {
     const results = await apiCache.getOrSet(
       'leaderboard',
-      () => queryPool(itemShopDb, query),
+      async () => {
+        const rows = await queryPool(itemShopDb, query);
+        return rows.map((player) => ({
+          ...player,
+          SteamName: filterProfanity(player.SteamName),
+        }));
+      },
       { fallbackToStale: true }
     );
     res.json(results);

@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUsers, faServer, faStar } from '@fortawesome/free-solid-svg-icons';
 import { faDiscord, faSteam } from '@fortawesome/free-brands-svg-icons';
 import { API_URL } from '../config/api';
+import { fetchWorkshopMods } from '../utils/workshopMods';
 import { DISCORD_WIDGET_URL, FOUNDED_YEAR } from '../config/siteConfig';
 
 const prefersReducedMotion = () =>
@@ -111,9 +112,8 @@ const StatsPage = () => {
 
     const fetchWorkshopModsCount = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/workshop-mods`);
-        const data = await response.json();
-        setWorkshopModsCount(data?.length ?? 0);
+        const mods = await fetchWorkshopMods();
+        setWorkshopModsCount(mods.length);
       } catch (error) {
         console.error('Error fetching workshop mods count:', error);
       }

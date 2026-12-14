@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { API_URL } from '../config/api';
+import { fetchWorkshopMods } from '../utils/workshopMods';
 import Button from './Button';
 
 const ServerBanner = ({ onServerData }) => {
@@ -26,34 +26,51 @@ const ServerBanner = ({ onServerData }) => {
   };
 
   useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+
     const fetchServerData = async () => {
       try {
-        const response = await axios.get(`${API_URL}/api/server`);
-        const data = response.data;
+        const response = await fetch(`${API_URL}/api/server`, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
 
         setServerData(data);
         setStatus(data.is_online === '1' ? 'online' : 'offline');
         onServerData?.(data);
-      } catch {
-        setError('Failed to fetch server data.');
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError('Failed to fetch server data.');
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     const fetchWorkshopModCount = async () => {
       try {
-        const response = await axios.get(`${API_URL}/api/workshop-mods`);
-        if (Array.isArray(response.data)) {
-          setWorkshopModCount(response.data.length);
+        const mods = await fetchWorkshopMods();
+        if (!cancelled) {
+          setWorkshopModCount(mods.length);
         }
       } catch (err) {
-        console.error('Failed to fetch workshop mod count:', err);
+        if (!cancelled) {
+          console.error('Failed to fetch workshop mod count:', err);
+        }
       }
     };
 
     fetchServerData();
     fetchWorkshopModCount();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [onServerData]);
 
   if (loading) {

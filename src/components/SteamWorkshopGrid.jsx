@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSteam } from '@fortawesome/free-brands-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { API_URL } from '../config/api';
+import { fetchWorkshopMods } from '../utils/workshopMods';
 import PageHeader from './PageHeader';
 import Button from './Button';
 import {
@@ -32,18 +31,30 @@ const SteamWorkshopGrid = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchMods = async () => {
+    let cancelled = false;
+
+    const loadMods = async () => {
       try {
-        const response = await axios.get(`${API_URL}/api/workshop-mods`);
-        setMods(response.data || []);
-        setLoading(false);
+        const data = await fetchWorkshopMods();
+        if (!cancelled) {
+          setMods(data);
+        }
       } catch {
-        setError('Failed to fetch workshop mods');
-        setLoading(false);
+        if (!cancelled) {
+          setError('Failed to fetch workshop mods');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchMods();
+    loadMods();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -71,7 +82,9 @@ const SteamWorkshopGrid = () => {
             <img
               src={getModPreviewUrl(mod.preview_url)}
               alt={mod.title || 'No Title'}
-              className="w-full h-48 object-cover"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-48 object-cover bg-gray-100 dark:bg-[#1a1a20]"
             />
             <div className="p-4 flex flex-col flex-1">
               <h2 className="font-bold text-xl mb-2 text-gray-900 dark:text-[#fafafa]">{mod.title || 'No Title'}</h2>

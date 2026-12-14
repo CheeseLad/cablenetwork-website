@@ -67,6 +67,8 @@ const HeroSection = () => {
                   <img
                     src={src}
                     alt={`Screenshot ${index + 1}`}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
+                    decoding="async"
                     draggable={false}
                     className="block w-full h-64 sm:h-72 md:h-80 2xl:h-[330px] object-cover scale-[1.01]"
                   />

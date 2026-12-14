@@ -87,7 +87,11 @@ const StaffPage = () => {
             <img
               src={member.image}
               alt={member.name}
-              className="w-32 h-32 rounded-full object-cover mb-4"
+              width={128}
+              height={128}
+              loading="lazy"
+              decoding="async"
+              className="w-32 h-32 rounded-full object-cover mb-4 bg-gray-200 dark:bg-[#1a1a20]"
             />
             <h3 className="text-xl font-semibold mb-1 text-gray-900 dark:text-[#fafafa]">{member.name}</h3>
             <p className="text-gray-500 dark:text-[#a1a1aa] mb-4">{member.position}</p>

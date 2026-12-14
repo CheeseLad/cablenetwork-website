@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { DONATORS } from '../config/donators';
 import { STORE_URL } from '../config/siteConfig';
 
@@ -175,7 +175,6 @@ const DonatorsCard = ({ donators = DONATORS }) => {
     >
       <div className="pb-3 mb-3 border-b border-gray-200 dark:border-[#27272a]">
         <h3 className="text-xl font-bold text-gray-900 dark:text-[#fafafa] flex items-center gap-2">
-          {/*<FontAwesomeIcon icon={faHeart} className="text-green-600 dark:text-green-400" />*/}
           <span>Thanks To Our Donators</span>
         </h3>
         <p className="text-xs text-gray-600 dark:text-[#a1a1aa] mt-1">
