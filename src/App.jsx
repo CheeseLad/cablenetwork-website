@@ -165,6 +165,28 @@ function App() {
                 }
               />
               <Route
+                path="/privacy-policy"
+                element={
+                  <DocViewer
+                    title={DOCS.privacyPolicy.title}
+                    description={DOCS.privacyPolicy.description}
+                    docUrl={DOCS.privacyPolicy.docUrl}
+                    githubUrl={DOCS.privacyPolicy.githubUrl}
+                  />
+                }
+              />
+              <Route
+                path="/terms-of-service"
+                element={
+                  <DocViewer
+                    title={DOCS.termsOfService.title}
+                    description={DOCS.termsOfService.description}
+                    docUrl={DOCS.termsOfService.docUrl}
+                    githubUrl={DOCS.termsOfService.githubUrl}
+                  />
+                }
+              />
+              <Route
                 path="*"
                 element={
                   <div className="text-center py-24 px-4">

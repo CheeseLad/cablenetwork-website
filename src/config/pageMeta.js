@@ -12,7 +12,7 @@ export const ROUTE_META = {
     title: 'Home',
     ogTitle: SITE_NAME,
     description:
-      'Cable Creative Roleplay — An Unturned Creative Roleplay Experience Like No Other! View live server stats, player leaderboards, and join our community.',
+      'Cable Creative Roleplay - An Unturned Creative Roleplay Experience Like No Other! View live server stats, player leaderboards, and join our community.',
   },
   '/economy': {
     title: 'Item Shop Prices',
@@ -83,6 +83,14 @@ export const ROUTE_META = {
   '/black-market': {
     title: DOCS.blackMarket.title,
     description: DOCS.blackMarket.description,
+  },
+  '/privacy-policy': {
+    title: DOCS.privacyPolicy.title,
+    description: DOCS.privacyPolicy.description,
+  },
+  '/terms-of-service': {
+    title: DOCS.termsOfService.title,
+    description: DOCS.termsOfService.description,
   },
   ...Object.fromEntries(
     Object.values(MOD_ID_DOCS).map((doc) => [

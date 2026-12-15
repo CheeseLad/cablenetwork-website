@@ -7,6 +7,8 @@
 - [Home](https://cablenetwork.online/): Live server status, player count, stats, roleplay groups, donators, and leaderboards.
 - [Staff](https://cablenetwork.online/staff): Meet the Cable Creative Roleplay staff team.
 - [Gallery](https://cablenetwork.online/gallery): Community screenshots from the server.
+- [Privacy Policy](https://cablenetwork.online/privacy-policy): How Cable Creative Roleplay handles website analytics, server logs, and data privacy.
+- [Terms of Service](https://cablenetwork.online/terms-of-service): Acceptable use, disclaimers, and website terms for Cable Creative Roleplay.
 
 ## Guides & Rules
 

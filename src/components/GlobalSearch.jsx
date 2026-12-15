@@ -48,14 +48,18 @@ const DOC_ROUTE_MAP = {
   blackMarket: '/black-market',
 };
 
-const LOCAL_DOCS_ITEMS = Object.entries(DOCS).map(([key, doc]) => ({
-  id: `local-doc-${doc.id}`,
-  title: doc.title,
-  section: doc.description,
-  url: DOC_ROUTE_MAP[key] || `/${doc.id}`,
-  keywords: `${doc.title} ${doc.description} ${doc.id}`,
-  category: 'pages',
-}));
+const EXCLUDED_SEARCH_DOCS = new Set(['privacyPolicy', 'termsOfService']);
+
+const LOCAL_DOCS_ITEMS = Object.entries(DOCS)
+  .filter(([key]) => !EXCLUDED_SEARCH_DOCS.has(key))
+  .map(([key, doc]) => ({
+    id: `local-doc-${doc.id}`,
+    title: doc.title,
+    section: doc.description,
+    url: DOC_ROUTE_MAP[key] || `/${doc.id}`,
+    keywords: `${doc.title} ${doc.description} ${doc.id}`,
+    category: 'pages',
+  }));
 
 const LOCAL_MOD_DOC_ITEMS = Object.values(MOD_ID_DOCS).map((doc) => ({
   id: `local-mod-${doc.id}`,

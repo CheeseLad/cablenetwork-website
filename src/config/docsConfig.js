@@ -150,6 +150,22 @@ export const DOCS = {
     path: 'crp-info/black-market.md',
     docUrl: `${GITHUB_RAW_BASE}/crp-info/black-market.md`,
     githubUrl: `${GITHUB_REPO_BASE}/crp-info/black-market.md`
+  },
+  privacyPolicy: {
+    id: 'privacy-policy',
+    title: 'Privacy Policy',
+    description: 'Privacy Policy for Cable Creative Roleplay - how we handle website analytics, server logs, local storage, and third-party services.',
+    path: 'other-info/privacy-policy.md',
+    docUrl: `${GITHUB_RAW_BASE}/other-info/privacy-policy.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/other-info/privacy-policy.md`
+  },
+  termsOfService: {
+    id: 'terms-of-service',
+    title: 'Terms of Service',
+    description: 'Terms of Service for Cable Creative Roleplay - acceptable use, disclaimers, donations, and community guidelines.',
+    path: 'other-info/terms-of-service.md',
+    docUrl: `${GITHUB_RAW_BASE}/other-info/terms-of-service.md`,
+    githubUrl: `${GITHUB_REPO_BASE}/other-info/terms-of-service.md`
   }
 };
 

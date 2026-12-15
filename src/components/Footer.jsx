@@ -33,6 +33,20 @@ const Footer = () => {
               className="hover:text-green-500 hover:shadow-green-500 text-gray-800 dark:text-white"
             >CheeseLad</a>
           </p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-[#a1a1aa] flex items-center justify-center gap-2">
+            <Link
+              to="/privacy-policy"
+              className="hover:text-green-500 dark:hover:text-green-400 transition-colors underline underline-offset-2"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/terms-of-service"
+              className="hover:text-green-500 dark:hover:text-green-400 transition-colors underline underline-offset-2"
+            >
+              Terms of Service
+            </Link>
+          </p>
         </div>
         <div className="flex justify-center space-x-6">
           <a

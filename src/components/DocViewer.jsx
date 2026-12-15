@@ -11,14 +11,16 @@ import Button from './Button';
 
 const DocViewer = ({
   docUrl,
+  content,
   title,
   className = ''
 }) => {
   useDocumentTitle(title);
   const location = useLocation();
   const contentRef = useRef(null);
-  const [markdown, setMarkdown] = useState('');
-  const [loading, setLoading] = useState(true);
+  const hasInlineContent = typeof content === 'string';
+  const [markdown, setMarkdown] = useState(hasInlineContent ? content : '');
+  const [loading, setLoading] = useState(!hasInlineContent);
   const [error, setError] = useState(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -45,7 +47,7 @@ const DocViewer = ({
   );
 
   useEffect(() => {
-    if (!docUrl) return;
+    if (hasInlineContent || !docUrl) return;
     let cancelled = false;
 
     loadMarkdownDoc(docUrl, false)
@@ -74,9 +76,11 @@ const DocViewer = ({
     return () => {
       cancelled = true;
     };
-  }, [docUrl]);
+  }, [docUrl, hasInlineContent]);
 
-  const displayedMarkdown = markdown;
+  const displayedMarkdown = hasInlineContent ? content : markdown;
+  const isLoading = hasInlineContent ? false : loading;
+  const displayError = hasInlineContent ? null : error;
 
   const scrollToSection = useCallback((hash, behavior = 'smooth') => {
     if (!hash) return false;
@@ -104,7 +108,7 @@ const DocViewer = ({
 
   // Scroll to URL hash once the markdown document finishes loading or when the hash changes
   useEffect(() => {
-    if (loading || error || !displayedMarkdown) return;
+    if (isLoading || displayError || !displayedMarkdown) return;
     const currentHash = location.hash || window.location.hash;
     if (!currentHash) return;
 
@@ -113,17 +117,17 @@ const DocViewer = ({
     });
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [loading, error, displayedMarkdown, location.hash, scrollToSection]);
+  }, [isLoading, displayError, displayedMarkdown, location.hash, scrollToSection]);
 
   useEffect(() => {
     const onHashChange = () => {
-      if (loading || error) return;
+      if (isLoading || displayError) return;
       scrollToSection(window.location.hash, 'smooth');
     };
 
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [loading, error, scrollToSection]);
+  }, [isLoading, displayError, scrollToSection]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -160,14 +164,14 @@ const DocViewer = ({
       <div className="max-w-5xl mx-auto">
         {/* Content Card */}
         <div className="bg-white dark:bg-[#131316] p-6 sm:p-10 rounded-xl shadow-md border border-border">
-          {loading ? (
+          {isLoading ? (
             <div className="py-20 flex flex-col items-center justify-center text-center">
               <FontAwesomeIcon icon={faSpinner} spin className="w-10 h-10 text-green-500 mb-4" />
               <p className="text-gray-600 dark:text-gray-300 font-medium text-lg">
                 Loading document...
               </p>
             </div>
-          ) : error ? (
+          ) : displayError ? (
             <div className="py-12 flex flex-col items-center justify-center text-center max-w-md mx-auto">
               <FontAwesomeIcon icon={faCircleExclamation} className="w-12 h-12 text-red-500 mb-3" />
               <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-6">
