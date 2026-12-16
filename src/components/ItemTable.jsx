@@ -7,7 +7,6 @@ import {
   faSortDown,
   faSearch,
   faTimes,
-  faBox,
 } from '@fortawesome/free-solid-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { API_URL } from '../config/api';
@@ -31,32 +30,24 @@ const ItemIcon = ({ id, name }) => {
   const currentIndex = failedState.id === id ? failedState.index : 0;
   const photoUrl = photoUrls[currentIndex] || null;
 
-  if (photoUrl) {
-    return (
-      <img
-        src={photoUrl}
-        alt={name || `Item #${id}`}
-        onError={() =>
-          setFailedState((prev) => ({
-            id,
-            index: (prev.id === id ? prev.index : 0) + 1,
-          }))
-        }
-        loading="lazy"
-        decoding="async"
-        className="w-12 h-10 object-contain"
-      />
-    );
+  if (!photoUrl) {
+    return <div className="w-12 h-10" aria-hidden="true" />;
   }
 
   return (
-    <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#1a1a20] border border-gray-200 dark:border-[#27272a] flex items-center justify-center">
-      <FontAwesomeIcon
-        icon={faBox}
-        className="text-sm text-green-600 dark:text-green-400"
-        aria-hidden="true"
-      />
-    </div>
+    <img
+      src={photoUrl}
+      alt={name || `Item #${id}`}
+      onError={() =>
+        setFailedState((prev) => ({
+          id,
+          index: (prev.id === id ? prev.index : 0) + 1,
+        }))
+      }
+      loading="lazy"
+      decoding="async"
+      className="w-12 h-10 object-contain"
+    />
   );
 };
 

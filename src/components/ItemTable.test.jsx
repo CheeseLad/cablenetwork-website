@@ -145,5 +145,7 @@ describe('ItemTable', () => {
 
     fireEvent.error(medkitIcon);
     expect(screen.queryByRole('img', { name: 'Medkit' })).not.toBeInTheDocument();
+    expect(cells[1]).toHaveTextContent('');
+    expect(cells[1].firstChild).toHaveClass('w-12', 'h-10');
   });
 });
