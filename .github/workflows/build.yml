@@ -10,12 +10,25 @@ on:
 
 jobs:
   build:
+    name: Build ${{ matrix.name }}
     runs-on: ubuntu-latest
 
     permissions:
       packages: write
       contents: read
     timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: frontend
+            image_suffix: frontend
+            context: .
+          - name: backend
+            image_suffix: backend-api
+            context: ./backend
+
     steps:
       - uses: actions/checkout@v4
 
@@ -26,11 +39,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract frontend metadata for Docker
-        id: meta-frontend
+      - name: Extract ${{ matrix.name }} metadata for Docker
+        id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.image_suffix }}
           tags: |
             type=sha,format=long
             type=match,pattern=main
@@ -38,30 +51,10 @@ jobs:
           flavor: |
             latest=auto
 
-      - name: Extract backend metadata for Docker
-        id: meta-backend
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend-api
-          tags: |
-            type=sha,format=long
-            type=match,pattern=main
-            type=raw,value=latest,enable={{is_default_branch}}
-          flavor: |
-            latest=auto
-
-      - name: Build and push frontend
+      - name: Build and push ${{ matrix.name }}
         uses: docker/build-push-action@v5
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: true
-          tags: ${{ steps['meta-frontend'].outputs.tags }}
-          labels: ${{ steps['meta-frontend'].outputs.labels }}
-
-      - name: Build and push backend
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          push: true
-          tags: ${{ steps['meta-backend'].outputs.tags }}
-          labels: ${{ steps['meta-backend'].outputs.labels }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
