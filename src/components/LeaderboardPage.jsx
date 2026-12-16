@@ -1,29 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { API_URL } from "../config/api";
-
-const PlayerAvatar = ({ src, alt }) => {
-  const [imgError, setImgError] = useState(false);
-
-  if (!src || imgError) {
-    return (
-      <div className="w-16 h-16 rounded-full bg-green-200/70 dark:bg-[#1a1a20] flex items-center justify-center mb-4">
-        <FontAwesomeIcon icon={faUser} className="text-3xl text-green-500" />
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      onError={() => setImgError(true)}
-      className="w-16 h-16 rounded-full object-cover mb-4 border-2 border-green-500"
-      loading="lazy"
-    />
-  );
-};
+import PlayerAvatar from "./PlayerAvatar";
 
 const LeaderboardPage = () => {
   const [leaderboard, setLeaderboard] = useState([]);
@@ -64,7 +41,7 @@ const LeaderboardPage = () => {
                   key={player.SteamID || index}
                   className="bg-green-100 dark:bg-[#131316] border border-border-accent rounded-lg shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow"
                 >
-                  <PlayerAvatar src={player.AvatarIcon} alt={displayName} />
+                  <PlayerAvatar src={player.AvatarIcon} alt={displayName} className="mb-4" />
                   <h2 className="text-2xl font-bold text-gray-800 dark:text-[#fafafa] mb-1 text-center truncate max-w-full">
                     {displayName}
                   </h2>

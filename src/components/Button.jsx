@@ -6,6 +6,7 @@ const BASE_CLASSES =
 
 const VARIANT_CLASSES = {
   primary: 'bg-green-600 hover:bg-green-700 text-white',
+  danger: 'bg-red-600 hover:bg-red-700 text-white',
   secondary:
     'bg-gray-500 hover:bg-gray-600 dark:bg-[#27272a] dark:hover:bg-[#3f3f46] text-white',
   subtle:

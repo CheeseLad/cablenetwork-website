@@ -147,14 +147,13 @@ describe('markdownDocs image resolution', () => {
     );
   });
 
-  test('provides jsDelivr fallback for cablenetwork-docs raw image URLs', () => {
+  test('uses jsDelivr CDN URL for cablenetwork-docs images', () => {
     expect(getMarkdownImageUrls('../images/black-market.png', docUrl)).toEqual([
-      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png',
       'https://cdn.jsdelivr.net/gh/CheeseLad/cablenetwork-docs@main/images/black-market.png',
     ]);
   });
 
-  test('DocViewer renders repo-relative images with resolved raw GitHub URLs and falls back on error', async () => {
+  test('DocViewer renders repo-relative images with jsDelivr CDN URL and lazy loading', async () => {
     vi.spyOn(markdownDocs, 'loadMarkdownDoc').mockResolvedValue(
       '# Black Market\n\n![Black Market Location](../images/black-market.png)'
     );
@@ -168,14 +167,9 @@ describe('markdownDocs image resolution', () => {
     const img = await screen.findByRole('img', { name: 'Black Market Location' });
     expect(img).toHaveAttribute(
       'src',
-      'https://raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/images/black-market.png'
-    );
-
-    fireEvent.error(img);
-    expect(img).toHaveAttribute(
-      'src',
       'https://cdn.jsdelivr.net/gh/CheeseLad/cablenetwork-docs@main/images/black-market.png'
     );
+    expect(img).toHaveAttribute('loading', 'lazy');
 
     vi.restoreAllMocks();
   });

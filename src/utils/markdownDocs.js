@@ -56,7 +56,7 @@ export function resolveMarkdownImageUrl(src, docUrl) {
 }
 
 /**
- * Returns candidate URLs for a markdown image (primary raw GitHub URL + jsDelivr mirror if applicable).
+ * Returns candidate URLs for a markdown image (uses jsDelivr CDN for cablenetwork-docs images).
  *
  * @param {string} src - Image src attribute from markdown
  * @param {string} [docUrl] - Current markdown document path or URL
@@ -66,13 +66,12 @@ export function getMarkdownImageUrls(src, docUrl) {
   const resolved = resolveMarkdownImageUrl(src, docUrl);
   if (!resolved) return [];
 
-  const urls = [resolved];
   const rawMarker = 'raw.githubusercontent.com/CheeseLad/cablenetwork-docs/main/';
   if (resolved.includes(rawMarker)) {
     const relPath = resolved.split(rawMarker)[1];
-    urls.push(`${JSDELIVR_BASE}${relPath}`);
+    return [`${JSDELIVR_BASE}${relPath}`];
   }
-  return urls;
+  return [resolved];
 }
 
 /**
