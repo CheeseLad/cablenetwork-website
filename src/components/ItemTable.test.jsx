@@ -1,7 +1,15 @@
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ItemTable from './ItemTable';
+
+const renderItemTable = () =>
+  render(
+    <MemoryRouter>
+      <ItemTable />
+    </MemoryRouter>
+  );
 
 const SAMPLE_ITEMS = [
   { Id: 15, ItemName: 'Medkit', Selling: 500, Buying: 250 },
@@ -26,7 +34,7 @@ describe('ItemTable', () => {
   });
 
   test('renders items and filters by buyable, sellable, and both', async () => {
-    render(<ItemTable />);
+    renderItemTable();
 
     expect(await screen.findByText('Medkit')).toBeInTheDocument();
     expect(screen.getByText('Maplestrike')).toBeInTheDocument();
@@ -57,7 +65,7 @@ describe('ItemTable', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
 
-    render(<ItemTable />);
+    renderItemTable();
     await screen.findByText('Medkit');
 
     const buyBtn = screen.getByRole('button', { name: '/buy 15' });
@@ -77,7 +85,7 @@ describe('ItemTable', () => {
   });
 
   test('searches items and clears search input', async () => {
-    render(<ItemTable />);
+    renderItemTable();
     await screen.findByText('Medkit');
 
     const searchInput = screen.getByLabelText('Search items');
@@ -99,7 +107,7 @@ describe('ItemTable', () => {
         json: async () => SAMPLE_ITEMS,
       });
 
-    render(<ItemTable />);
+    renderItemTable();
 
     expect(await screen.findByText(/Failed to load item shop prices/i)).toBeInTheDocument();
 
@@ -107,5 +115,35 @@ describe('ItemTable', () => {
     await waitFor(() => {
       expect(screen.getByText('Medkit')).toBeInTheDocument();
     });
+  });
+
+  test('renders item icon column to the right of ID with fallback on image error', async () => {
+    renderItemTable();
+    await screen.findByText('Medkit');
+
+    const headers = screen.getAllByRole('columnheader').map((th) => th.textContent.trim());
+    expect(headers).toEqual([
+      'ID',
+      'Icon',
+      'Item Name',
+      'Selling Price (/buy)',
+      'Buying Price (/sell)',
+      'Quick Copy',
+    ]);
+
+    const medkitIcon = screen.getByRole('img', { name: 'Medkit' });
+    expect(medkitIcon).toHaveAttribute(
+      'src',
+      'https://cdn.jsdelivr.net/gh/CheeseLad/cablenetwork-docs@main/assets/images/unturned-item-icons/15.png'
+    );
+
+    const medkitRow = medkitIcon.closest('tr');
+    const cells = medkitRow.querySelectorAll('td');
+    expect(cells[0]).toHaveTextContent('15');
+    expect(cells[1]).toContainElement(medkitIcon);
+    expect(cells[2]).toHaveTextContent('Medkit');
+
+    fireEvent.error(medkitIcon);
+    expect(screen.queryByRole('img', { name: 'Medkit' })).not.toBeInTheDocument();
   });
 });

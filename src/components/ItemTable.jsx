@@ -7,6 +7,7 @@ import {
   faSortDown,
   faSearch,
   faTimes,
+  faBox,
 } from '@fortawesome/free-solid-svg-icons';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { API_URL } from '../config/api';
@@ -14,13 +15,50 @@ import PageHeader from './PageHeader';
 import Button from './Button';
 import CopyButton from './CopyButton';
 import { DISCORD_INVITE_URL } from '../config/siteConfig';
+import { getBypassPhotoUrls } from '../utils/itemIcons';
 
 const COLUMNS = [
   { header: 'ID', accessor: 'Id' },
+  { header: 'Icon', key: 'Icon', sortable: false },
   { header: 'Item Name', accessor: 'ItemName' },
   { header: 'Selling Price (/buy)', accessor: 'Selling' },
   { header: 'Buying Price (/sell)', accessor: 'Buying' },
 ];
+
+const ItemIcon = ({ id, name }) => {
+  const photoUrls = useMemo(() => getBypassPhotoUrls({ type: 'item', id }), [id]);
+  const [failedState, setFailedState] = useState({ id: null, index: 0 });
+  const currentIndex = failedState.id === id ? failedState.index : 0;
+  const photoUrl = photoUrls[currentIndex] || null;
+
+  if (photoUrl) {
+    return (
+      <img
+        src={photoUrl}
+        alt={name || `Item #${id}`}
+        onError={() =>
+          setFailedState((prev) => ({
+            id,
+            index: (prev.id === id ? prev.index : 0) + 1,
+          }))
+        }
+        loading="lazy"
+        decoding="async"
+        className="w-12 h-10 object-contain"
+      />
+    );
+  }
+
+  return (
+    <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#1a1a20] border border-gray-200 dark:border-[#27272a] flex items-center justify-center">
+      <FontAwesomeIcon
+        icon={faBox}
+        className="text-sm text-green-600 dark:text-green-400"
+        aria-hidden="true"
+      />
+    </div>
+  );
+};
 
 const AVAILABILITY_FILTERS = [
   { id: 'all', label: 'All Items' },
@@ -188,7 +226,7 @@ const ItemTable = () => {
       if (!query) return true;
 
       return COLUMNS.some(({ accessor }) =>
-        String(row[accessor] ?? '').toLowerCase().includes(query)
+        accessor && String(row[accessor] ?? '').toLowerCase().includes(query)
       );
     });
 
@@ -329,32 +367,41 @@ const ItemTable = () => {
               <table className="min-w-full bg-white dark:bg-[#131316] border-collapse">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#1a1a20]">
-                    {COLUMNS.map((column) => (
-                      <th
-                        key={column.accessor}
-                        onClick={() => handleSort(column.accessor)}
-                        aria-sort={
-                          sortBy === column.accessor
-                            ? sortOrder === 'asc'
-                              ? 'ascending'
-                              : 'descending'
-                            : 'none'
-                        }
-                        className="p-3 text-left cursor-pointer select-none text-gray-800 dark:text-[#fafafa] whitespace-nowrap"
-                      >
-                        {column.header}
-                        <span className="ml-1.5 inline-block">
-                          {sortBy === column.accessor ? (
-                            <FontAwesomeIcon
-                              icon={sortOrder === 'desc' ? faSortDown : faSortUp}
-                              className="text-green-600"
-                            />
-                          ) : (
-                            <FontAwesomeIcon icon={faSort} className="opacity-35" />
-                          )}
-                        </span>
-                      </th>
-                    ))}
+                    {COLUMNS.map((column) =>
+                      column.sortable === false ? (
+                        <th
+                          key={column.key || column.header}
+                          className="p-3 text-left text-gray-800 dark:text-[#fafafa] whitespace-nowrap"
+                        >
+                          {column.header}
+                        </th>
+                      ) : (
+                        <th
+                          key={column.accessor}
+                          onClick={() => handleSort(column.accessor)}
+                          aria-sort={
+                            sortBy === column.accessor
+                              ? sortOrder === 'asc'
+                                ? 'ascending'
+                                : 'descending'
+                              : 'none'
+                          }
+                          className="p-3 text-left cursor-pointer select-none text-gray-800 dark:text-[#fafafa] whitespace-nowrap"
+                        >
+                          {column.header}
+                          <span className="ml-1.5 inline-block">
+                            {sortBy === column.accessor ? (
+                              <FontAwesomeIcon
+                                icon={sortOrder === 'desc' ? faSortDown : faSortUp}
+                                className="text-green-600"
+                              />
+                            ) : (
+                              <FontAwesomeIcon icon={faSort} className="opacity-35" />
+                            )}
+                          </span>
+                        </th>
+                      )
+                    )}
                     <th className="p-3 text-left text-gray-800 dark:text-[#fafafa] whitespace-nowrap">
                       Quick Copy
                     </th>
@@ -387,6 +434,9 @@ const ItemTable = () => {
                         >
                           <td className="p-3 font-mono text-sm text-gray-700 dark:text-[#d4d4d8]">
                             {row.Id}
+                          </td>
+                          <td className="p-3">
+                            <ItemIcon id={row.Id} name={row.ItemName} />
                           </td>
                           <td className="p-3 text-gray-900 dark:text-[#fafafa] font-medium">
                             {row.ItemName}
