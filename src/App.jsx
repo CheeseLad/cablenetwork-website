@@ -9,7 +9,7 @@ import Footer from "./components/Footer";
 import StaffPage from "./components/StaffPage";
 import SteamWorkshopGrid from "./components/SteamWorkshopGrid";
 import LeaderboardPage from "./components/LeaderboardPage";
-// import PlayerCountChart from "./components/PlayerCountChart";
+import PlayerCountChart from "./components/PlayerCountChart";
 import ItemTable from "./components/ItemTable";
 import PermissionGenerator from "./components/PermissionGenerator";
 import SignGenerator from "./components/SignGenerator";
@@ -37,7 +37,7 @@ function App() {
                     <StatsPage />
                     <RpGroupsSection />
                     <LeaderboardPage />
-                    {/* <PlayerCountChart /> */}
+                    <PlayerCountChart />
                   </>
                 }
               />
