@@ -1,8 +1,7 @@
-import React, { useMemo, useState, useRef, useCallback } from 'react';
-import playerCountsData from '../data/playerCounts.json';
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { API_URL } from '../config/api';
 
 const HOUR_MS = 60 * 60 * 1000;
-const SEVEN_DAYS_MS = 7 * 24 * HOUR_MS;
 const DEFAULT_INTERVAL_HOURS = 4;
 
 const CHART_WIDTH = 900;
@@ -11,30 +10,13 @@ const PADDING = { top: 20, right: 20, bottom: 44, left: 46 };
 const PLOT_WIDTH = CHART_WIDTH - PADDING.left - PADDING.right;
 const PLOT_HEIGHT = CHART_HEIGHT - PADDING.top - PADDING.bottom;
 
-const parseTimestamp = (ts) => {
-  if (!ts) return NaN;
-  const normalized = ts.includes('T') ? ts : ts.replace(' ', 'T');
-  return new Date(normalized).getTime();
-};
-
-const getBucketStart = (ms, intervalHours) => {
-  const intervalMs = intervalHours * HOUR_MS;
-  if (intervalHours <= 24 && 24 % intervalHours === 0) {
-    const d = new Date(ms);
-    d.setMinutes(0, 0, 0);
-    d.setHours(Math.floor(d.getHours() / intervalHours) * intervalHours);
-    return d.getTime();
-  }
-  return Math.floor(ms / intervalMs) * intervalMs;
-};
-
 const formatAxisTime = (ms, spanMs) => {
   const d = new Date(ms);
-  const hours = String(d.getHours()).padStart(2, '0');
-  const mins = String(d.getMinutes()).padStart(2, '0');
+  const hours = String(d.getUTCHours()).padStart(2, '0');
+  const mins = String(d.getUTCMinutes()).padStart(2, '0');
   if (spanMs > 24 * 60 * 60 * 1000) {
-    const month = d.toLocaleString('en-US', { month: 'short' });
-    const day = d.getDate();
+    const month = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+    const day = d.getUTCDate();
     return `${month} ${day} ${hours}:${mins}`;
   }
   return `${hours}:${mins}`;
@@ -47,10 +29,11 @@ const formatWindowLabel = (startMs, intervalHours) => {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   });
-  const startTime = `${String(start.getHours()).padStart(2, '0')}:00`;
-  const endTime = `${String(end.getHours()).padStart(2, '0')}:00`;
-  return `${datePart} · ${startTime} – ${endTime}`;
+  const startTime = `${String(start.getUTCHours()).padStart(2, '0')}:00`;
+  const endTime = `${String(end.getUTCHours()).padStart(2, '0')}:00`;
+  return `${datePart} · ${startTime} – ${endTime} UTC`;
 };
 
 const findClosestPoint = (points, targetTime) => {
@@ -71,65 +54,79 @@ const findClosestPoint = (points, targetTime) => {
   return Math.abs(targetTime - prev.time) <= Math.abs(curr.time - targetTime) ? prev : curr;
 };
 
+const normalizePoints = (input) => {
+  const rawPoints = Array.isArray(input) ? input : Array.isArray(input?.points) ? input.points : [];
+  return rawPoints
+    .map((pt) => ({
+      time: Number(pt.time),
+      players: Number(pt.players) || 0,
+      maxPlayers: Number(pt.maxPlayers) || 100,
+      samples: Number(pt.samples) || 1,
+    }))
+    .filter((pt) => Number.isFinite(pt.time))
+    .sort((a, b) => a.time - b.time);
+};
+
 const PlayerCountChart = ({
-  data = playerCountsData,
+  data,
   intervalHours = DEFAULT_INTERVAL_HOURS,
 }) => {
   const [hoveredPoint, setHoveredPoint] = useState(null);
+  const [fetchedPayload, setFetchedPayload] = useState(null);
   const svgRef = useRef(null);
 
-  const safeIntervalHours = Math.max(1, Number(intervalHours) || DEFAULT_INTERVAL_HOURS);
+  const safeIntervalHours = Math.max(1, Math.min(24, Math.floor(Number(intervalHours)) || DEFAULT_INTERVAL_HOURS));
   const intervalMs = safeIntervalHours * HOUR_MS;
 
-  const bucketedData = useMemo(() => {
-    if (!Array.isArray(data)) return [];
-
-    const parsed = data
-      .map((entry) => ({
-        time: parseTimestamp(entry.timestamp),
-        players: Number(entry.players) || 0,
-        maxPlayers: Number(entry.maxPlayers) || 100,
-      }))
-      .filter((entry) => !Number.isNaN(entry.time))
-      .sort((a, b) => a.time - b.time);
-
-    if (!parsed.length) return [];
-
-    const latestTime = parsed[parsed.length - 1].time;
-    const cutoff = latestTime - SEVEN_DAYS_MS;
-    const recent = parsed.filter((entry) => entry.time >= cutoff);
-
-    const buckets = new Map();
-    for (const entry of recent) {
-      const bucketStart = getBucketStart(entry.time, safeIntervalHours);
-      const existing = buckets.get(bucketStart);
-      if (existing) {
-        existing.sum += entry.players;
-        existing.count += 1;
-        if (entry.maxPlayers > existing.maxPlayers) {
-          existing.maxPlayers = entry.maxPlayers;
-        }
-      } else {
-        buckets.set(bucketStart, {
-          time: bucketStart,
-          sum: entry.players,
-          count: 1,
-          maxPlayers: entry.maxPlayers,
-        });
-      }
+  useEffect(() => {
+    if (data !== undefined) {
+      return undefined;
     }
 
-    return Array.from(buckets.values())
-      .sort((a, b) => a.time - b.time)
-      .map((bucket) => ({
-        time: bucket.time,
-        players: Number((bucket.sum / bucket.count).toFixed(1)),
-        maxPlayers: bucket.maxPlayers,
-        samples: bucket.count,
-      }));
+    const controller = new AbortController();
+    let active = true;
+
+    fetch(`${API_URL}/api/player-counts?intervalHours=${safeIntervalHours}`, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((payload) => {
+        if (active) {
+          setFetchedPayload(payload);
+        }
+      })
+      .catch((err) => {
+        if (active && err.name !== 'AbortError') {
+          setFetchedPayload({ points: [], peakAverage: 0, intervalHours: safeIntervalHours });
+        }
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [data, safeIntervalHours]);
 
+  const activePayload = data !== undefined ? data : fetchedPayload;
+
+  const bucketedData = useMemo(() => normalizePoints(activePayload), [activePayload]);
+
+  const effectiveIntervalHours = useMemo(() => {
+    if (activePayload && !Array.isArray(activePayload) && Number.isFinite(Number(activePayload.intervalHours))) {
+      return Math.max(1, Math.min(24, Math.floor(Number(activePayload.intervalHours))));
+    }
+    return safeIntervalHours;
+  }, [activePayload, safeIntervalHours]);
+
   const peakAverage = useMemo(() => {
+    if (activePayload && !Array.isArray(activePayload) && Number.isFinite(Number(activePayload.peakAverage))) {
+      return Number(activePayload.peakAverage);
+    }
     if (!bucketedData.length) return 0;
     let peak = 0;
     for (const pt of bucketedData) {
@@ -138,7 +135,7 @@ const PlayerCountChart = ({
       }
     }
     return peak;
-  }, [bucketedData]);
+  }, [activePayload, bucketedData]);
 
   const chartGeometry = useMemo(() => {
     if (!bucketedData.length) return null;
@@ -268,7 +265,7 @@ const PlayerCountChart = ({
                   Average Player Count: {hoveredPoint.players.toFixed(1)}
                 </div>
                 <div className="text-gray-300 dark:text-[#a1a1aa] whitespace-nowrap">
-                  {formatWindowLabel(hoveredPoint.time, safeIntervalHours)}
+                  {formatWindowLabel(hoveredPoint.time, effectiveIntervalHours)}
                 </div>
               </div>
             )}
@@ -278,7 +275,7 @@ const PlayerCountChart = ({
               viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
               className="w-full h-auto overflow-visible"
               role="img"
-              aria-label={`${safeIntervalHours}-hour average player count graph over the last 7 days, peaking at ${peakAverage.toFixed(1)} average players`}
+              aria-label={`${effectiveIntervalHours}-hour average player count graph over the last 7 days, peaking at ${peakAverage.toFixed(1)} average players`}
             >
               <defs>
                 <linearGradient id="playerCountLineGradient" x1="0" y1="0" x2="1" y2="0">
@@ -359,7 +356,7 @@ const PlayerCountChart = ({
                 strokeLinecap="round"
               />
 
-              {/* Data Points for each 2-hour interval */}
+              {/* Data Points */}
               {chartGeometry.coords.map((pt) => (
                 <circle
                   key={pt.time}

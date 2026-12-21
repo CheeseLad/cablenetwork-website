@@ -1,43 +1,64 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import PlayerCountChart from './PlayerCountChart';
 
 describe('PlayerCountChart', () => {
-  it('renders heading and 2-hour averaged SVG chart using default JSON data', () => {
-    render(<PlayerCountChart />);
-
-    expect(screen.getByRole('heading', { name: /Player Count History/i })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /2-hour average player count graph over the last 7 days/i })).toBeInTheDocument();
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it('groups samples into 2-hour averages and filters to the last 7 days', () => {
-    const sampleData = [
-      // Older than 7 days from latest -> should be excluded
-      { timestamp: '2026-12-01 10:00:00', players: 90, maxPlayers: 100 },
-      // Bucket 1: Dec 13 10:00-12:00 -> avg = (10 + 20) / 2 = 15.0
-      { timestamp: '2026-12-13 10:15:00', players: 10, maxPlayers: 100 },
-      { timestamp: '2026-12-13 11:45:00', players: 20, maxPlayers: 100 },
-      // Bucket 2: Dec 13 12:00-14:00 -> avg = 30.0
-      { timestamp: '2026-12-13 12:30:00', players: 30, maxPlayers: 100 },
+  it('fetches pre-calculated player counts from the backend API and renders UTC labels', async () => {
+    const mockPayload = {
+      intervalHours: 4,
+      peakAverage: 25.5,
+      latestTimestamp: Date.UTC(2026, 11, 21, 18, 34, 21),
+      points: [
+        { time: Date.UTC(2026, 11, 15, 0, 0, 0), players: 12.0, maxPlayers: 100, samples: 240 },
+        { time: Date.UTC(2026, 11, 21, 16, 0, 0), players: 25.5, maxPlayers: 100, samples: 150 },
+      ],
+    };
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => mockPayload,
+    });
+
+    const { container } = render(<PlayerCountChart />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Player Count History/i })).toBeInTheDocument();
+    });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/api/player-counts?intervalHours=4'),
+      expect.any(Object)
+    );
+    expect(container.querySelectorAll('circle')).toHaveLength(2);
+    expect(
+      screen.getByRole('img', {
+        name: /4-hour average player count graph over the last 7 days, peaking at 25\.5 average players/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Dec 15 00:00')).toBeInTheDocument();
+    expect(screen.getByText('Dec 21 16:00')).toBeInTheDocument();
+  });
+
+  it('renders directly when pre-bucketed data prop is provided', () => {
+    const points = [
+      { time: Date.UTC(2026, 11, 13, 8, 0, 0), players: 15.0, maxPlayers: 100, samples: 2 },
+      { time: Date.UTC(2026, 11, 13, 12, 0, 0), players: 30.0, maxPlayers: 100, samples: 1 },
     ];
 
-    const { container } = render(<PlayerCountChart data={sampleData} />);
+    const { container } = render(<PlayerCountChart data={points} intervalHours={4} />);
 
     expect(container.querySelectorAll('circle')).toHaveLength(2);
-    expect(screen.getByRole('img', { name: /peaking at 30\.0 average players/i })).toBeInTheDocument();
-  });
-
-  it('supports configuring intervalHours via prop', () => {
-    const sampleData = [
-      { timestamp: '2026-12-13 08:15:00', players: 10, maxPlayers: 100 },
-      { timestamp: '2026-12-13 10:30:00', players: 20, maxPlayers: 100 },
-      { timestamp: '2026-12-13 11:45:00', players: 30, maxPlayers: 100 },
-    ];
-
-    const { container } = render(<PlayerCountChart data={sampleData} intervalHours={4} />);
-
-    expect(container.querySelectorAll('circle')).toHaveLength(1);
-    expect(screen.getByRole('img', { name: /4-hour average player count graph.*peaking at 20\.0 average players/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name: /4-hour average player count graph over the last 7 days, peaking at 30\.0 average players/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText('08:00')).toBeInTheDocument();
+    expect(screen.getByText('12:00')).toBeInTheDocument();
   });
 
   it('returns null when provided empty data', () => {

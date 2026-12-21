@@ -12,6 +12,10 @@ const {
   searchDocEntries,
   searchEconomyItems
 } = require('./searchIndex');
+const {
+  loadPlayerCountSeries,
+  sanitizeIntervalHours
+} = require('./playerCounts');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -27,6 +31,7 @@ function filterProfanity(name) {
 }
 const CACHE_TTL_MS = 30 * 1000;
 const SEARCH_INDEX_TTL_MS = 15 * 60 * 1000;
+const PLAYER_COUNTS_TTL_MS = 5 * 60 * 1000;
 const HTTP_TIMEOUT_MS = 10000;
 const apiCache = new InMemoryCache({
   ttlMs: CACHE_TTL_MS,
@@ -203,6 +208,22 @@ app.get('/api/total-playtime', async (req, res) => {
   } catch (err) {
     logger.error('Error fetching total playtime', { requestId: req.requestId, err });
     res.status(500).json({ error: 'Database error' });
+  }
+});
+
+app.get('/api/player-counts', async (req, res) => {
+  const safeIntervalHours = sanitizeIntervalHours(req.query.intervalHours);
+
+  try {
+    const data = await apiCache.getOrSet(
+      `player-counts:${safeIntervalHours}`,
+      () => loadPlayerCountSeries({ intervalHours: safeIntervalHours }),
+      { ttlMs: PLAYER_COUNTS_TTL_MS, fallbackToStale: true }
+    );
+    res.json(data);
+  } catch (err) {
+    logger.error('Error loading player counts data', { requestId: req.requestId, err });
+    res.status(500).json({ error: 'Failed to load player counts data' });
   }
 });
 
