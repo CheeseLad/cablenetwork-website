@@ -48,7 +48,7 @@ const PageTitleUpdater = () => {
     upsertMetaTag('name', 'twitter:image', meta.image);
     upsertCanonicalLink(meta.url);
 
-    if (meta.isNotFound) {
+    if (meta.isNotFound || meta.noindex) {
       upsertMetaTag('name', 'robots', 'noindex');
     } else {
       removeMetaTag('name', 'robots');

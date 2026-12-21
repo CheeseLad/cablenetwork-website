@@ -17,11 +17,16 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - BACKEND_URL=https://api.cablenetwork.online
+      - COOKIE_SECURE=true
       - STEAM_API_KEY=${STEAM_API_KEY}
       - STEAM_WORKSHOP_COLLECTION_ID=${STEAM_WORKSHOP_COLLECTION_ID}
       - DATABASE_URL=${DATABASE_URL}
       - UNTURNED_API_KEY=${UNTURNED_API_KEY}
       - UNTURNED_SERVER_ID=${UNTURNED_SERVER_ID}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - STAFF_STEAM_IDS=${STAFF_STEAM_IDS}
+      - GITHUB_STAFF_DOCS_TOKEN=${GITHUB_STAFF_DOCS_TOKEN}
     networks:
       - cheeselab
     ports:

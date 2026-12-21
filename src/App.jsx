@@ -1,15 +1,17 @@
 import React from "react";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
+import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
+import AuthErrorBanner from "./components/AuthErrorBanner";
 import HeroSection from "./components/HeroSection";
 import StatsPage from "./components/StatsPage";
 import RpGroupsSection from "./components/RpGroupsSection";
 import Footer from "./components/Footer";
 import StaffPage from "./components/StaffPage";
+import StaffDocsPage from "./components/StaffDocsPage";
 import SteamWorkshopGrid from "./components/SteamWorkshopGrid";
 import LeaderboardPage from "./components/LeaderboardPage";
-// import PlayerCountChart from "./components/PlayerCountChart";
 import ItemTable from "./components/ItemTable";
 import PermissionGenerator from "./components/PermissionGenerator";
 import SignGenerator from "./components/SignGenerator";
@@ -17,17 +19,21 @@ import DocViewer from './components/DocViewer';
 import ModIdsDocPage from './components/ModIdsDocPage';
 import PageTitleUpdater from './components/PageTitleUpdater';
 import Gallery from './components/Gallery';
+import RequireAuth from './components/RequireAuth';
+import LoginRedirect from './components/LoginRedirect';
 import Button from './components/Button';
 import { DOCS } from './config/docsConfig';
 
 function App() {
   return (
     <ThemeProvider>
-      <Router>
-        <PageTitleUpdater />
-        <div className="min-h-screen bg-white dark:bg-[#09090b] text-gray-900 dark:text-[#fafafa] flex flex-col transition-colors duration-200">
-          <Navbar />
-          <main className="flex-1">
+      <AuthProvider>
+        <Router>
+          <PageTitleUpdater />
+          <div className="min-h-screen bg-white dark:bg-[#09090b] text-gray-900 dark:text-[#fafafa] flex flex-col transition-colors duration-200">
+            <Navbar />
+            <AuthErrorBanner />
+            <main className="flex-1">
             <Routes>
               <Route
                 path="/"
@@ -37,7 +43,6 @@ function App() {
                     <StatsPage />
                     <RpGroupsSection />
                     <LeaderboardPage />
-                    {/* <PlayerCountChart /> */}
                   </>
                 }
               />
@@ -47,6 +52,31 @@ function App() {
               <Route path="/store" element={<ShopPageV2 />} />
               */}
               <Route path="/economy" element={<ItemTable />} />
+              <Route path="/login" element={<LoginRedirect />} />
+              <Route path="/overview" element={<Navigate to="/dashboard/overview" replace />} />
+              <Route path="/staff-docs" element={<Navigate to="/dashboard/staff-docs" replace />} />
+              <Route path="/dashboard" element={<Navigate to="/dashboard/overview" replace />} />
+              <Route path="/dashboard" element={<RequireAuth />}>
+                <Route path="overview" element={<Navigate to="/dashboard/staff-docs/staff-guide" replace />} />
+                <Route path="staff-docs" element={<Navigate to="/dashboard/staff-docs/staff-guide" replace />} />
+                <Route path="staff-docs/:slug" element={<StaffDocsPage />} />
+                <Route
+                  path="*"
+                  element={
+                    <div className="text-center py-24 px-4">
+                      <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-[#fafafa] mb-4">
+                        404 - Page Not Found
+                      </h1>
+                      <p className="text-gray-600 dark:text-[#a1a1aa] mb-8 max-w-md mx-auto">
+                        The page you are looking for does not exist or has been moved.
+                      </p>
+                      <Button to="/dashboard/overview">
+                        Return to Dashboard
+                      </Button>
+                    </div>
+                  }
+                />
+              </Route>
               <Route path="/permission-generator" element={<PermissionGenerator />} />
               <Route path="/sign-generator" element={<SignGenerator />} />
               <Route
@@ -205,8 +235,9 @@ function App() {
             </Routes>
           </main>
           <Footer />
-        </div>
-      </Router>
+          </div>
+        </Router>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

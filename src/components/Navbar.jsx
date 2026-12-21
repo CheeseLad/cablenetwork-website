@@ -1,12 +1,14 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCartShopping } from '@fortawesome/free-solid-svg-icons';
-import { faDiscord } from '@fortawesome/free-brands-svg-icons';
+import { faDiscord, faSteam } from '@fortawesome/free-brands-svg-icons';
 import navItems from '../navItems.json';
 import ThemeToggle from './ThemeToggle';
 import GlobalSearch, { SearchTrigger } from './GlobalSearch';
 import { SITE_LINKS } from '../config/siteConfig';
+import { useAuth } from '../context/AuthContext';
+import { getSteamLoginUrl } from '../utils/steamAuth';
 
 const EXTERNAL_ICONS = {
   store: faCartShopping,
@@ -19,6 +21,9 @@ const isPathActive = (href, pathname) => {
   if (!href) return false;
   if (href === '/') return pathname === '/';
   if (href === '/mods') return pathname === '/mods' || pathname.startsWith('/mod-ids/');
+  if (href === '/dashboard/overview') {
+    return pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  }
   return pathname === href;
 };
 
@@ -37,7 +42,9 @@ const NavItem = ({
   const isCurrentRoute = !isDropdown && !item.external && isPathActive(item.href, pathname);
   const hasActiveChild =
     isDropdown &&
-    item.items.some((subItem) => !subItem.external && isPathActive(subItem.href, pathname));
+    item.items.some(
+      (subItem) => !subItem.external && !subItem.directLink && !subItem.action && isPathActive(subItem.href, pathname)
+    );
 
   const commonClasses = `
     group py-2 font-semibold hover:text-green-500 dark:hover:text-green-400 transition duration-300
@@ -129,7 +136,45 @@ const NavItem = ({
         <div className={`z-20 ${isMobile ? 'w-full' : 'absolute left-0 top-full pt-2 w-52'}`}>
           <div className="bg-white dark:bg-[#1a1a20] shadow-lg border border-border overflow-hidden">
             {item.items.map((subItem) => {
-              const isSubActive = !subItem.external && isPathActive(subItem.href, pathname);
+              const isSubActive =
+                !subItem.external && !subItem.directLink && !subItem.action && isPathActive(subItem.href, pathname);
+
+              if (subItem.action) {
+                return (
+                  <button
+                    key={subItem.name}
+                    type="button"
+                    onClick={() => {
+                      onCloseDropdown();
+                      if (isMobile) onCloseMobileMenu();
+                      subItem.action();
+                    }}
+                    className="w-full text-left block px-4 py-2 text-sm text-gray-700 dark:text-[#fafafa] hover:bg-green-500 hover:text-white transition-colors cursor-pointer"
+                  >
+                    {subItem.name}
+                  </button>
+                );
+              }
+
+              if (subItem.directLink) {
+                return (
+                  <a
+                    key={subItem.name}
+                    href={subItem.href}
+                    onClick={() => {
+                      onCloseDropdown();
+                      if (isMobile) onCloseMobileMenu();
+                    }}
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-[#fafafa] hover:bg-green-500 hover:text-white transition-colors"
+                  >
+                    {subItem.icon && (
+                      <FontAwesomeIcon icon={subItem.icon} className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    <span>{subItem.name}</span>
+                  </a>
+                );
+              }
+
               return subItem.external ? (
                 <a
                   key={subItem.name}
@@ -169,10 +214,47 @@ const NavItem = ({
 
 const Navbar = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { authenticated: isAuthenticated, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const timeoutRef = useRef(null);
+
+  const handleLogout = useCallback(async () => {
+    if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) {
+      navigate('/', { replace: true });
+    }
+    try {
+      await logout({ clearOnError: true });
+    } catch {
+      // Local auth state is cleared by clearOnError even if the network request fails
+    }
+  }, [logout, navigate, pathname]);
+
+  const resolvedNavItems = useMemo(
+    () =>
+      navItems.map((item) => {
+        if (!item.authMenu) return item;
+        return {
+          ...item,
+          items: isAuthenticated
+            ? [
+                { name: 'Dashboard', href: '/dashboard/overview' },
+                { name: 'Log out', action: handleLogout },
+              ]
+            : [
+                {
+                  name: 'Log in with Steam',
+                  href: getSteamLoginUrl('/dashboard/overview'),
+                  directLink: true,
+                  icon: faSteam,
+                },
+              ],
+        };
+      }),
+    [isAuthenticated, handleLogout]
+  );
 
   const openSearch = useCallback(() => {
     setIsMobileMenuOpen(false);
@@ -237,8 +319,8 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="hidden min-[1120px]:flex items-center space-x-1">
-            {navItems.map((item, index) => {
-              const isFirstExternal = item.external && !navItems[index - 1]?.external;
+            {resolvedNavItems.map((item, index) => {
+              const isFirstExternal = item.external && !resolvedNavItems[index - 1]?.external;
               return (
                 <React.Fragment key={item.name}>
                   {isFirstExternal && (
@@ -288,7 +370,7 @@ const Navbar = () => {
       </div>
       {isMobileMenuOpen && (
         <div className="min-[1120px]:hidden bg-white dark:bg-[#131316] shadow-lg z-20 border-t border-border">
-          {navItems.map((item) => (
+          {resolvedNavItems.map((item) => (
             <NavItem
               key={item.name}
               item={item}

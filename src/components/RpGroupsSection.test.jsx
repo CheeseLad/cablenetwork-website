@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import RpGroupsSection from './RpGroupsSection';
+import { RP_GROUPS } from '../config/rpGroups';
 
 const MULTIPLE_GROUPS = [
   {
@@ -32,22 +33,20 @@ describe('RpGroupsSection', () => {
   test('renders configured official and community RP groups by default', () => {
     render(<RpGroupsSection />);
 
-    expect(screen.getByRole('heading', { name: 'Roleplay Groups' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Seattle Police Department' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Hitman League' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'The Corleone Family' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ironclad' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Blind Horizon' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Our Roleplay Groups' })).toBeInTheDocument();
+    for (const group of RP_GROUPS) {
+      expect(screen.getByRole('heading', { name: group.name })).toBeInTheDocument();
+    }
 
     const applyLink = screen.getByRole('link', { name: /Apply Here/i });
     expect(applyLink).toHaveAttribute('href', 'https://forms.gle/MtWQWpfpgCG3dB8L8');
 
+    const expectedDiscordUrls = RP_GROUPS.filter((g) => g.discordUrl).map((g) => g.discordUrl);
     const discordLinks = screen.getAllByRole('link', { name: /Join Group Discord/i });
-    expect(discordLinks).toHaveLength(4);
-    expect(discordLinks[0]).toHaveAttribute('href', 'https://discord.gg/CeHHCVSejm');
-    expect(discordLinks[1]).toHaveAttribute('href', 'https://discord.gg/95ft6GFUAd');
-    expect(discordLinks[2]).toHaveAttribute('href', 'https://discord.gg/bsNcYNrm3T');
-    expect(discordLinks[3]).toHaveAttribute('href', 'https://discord.gg/j8jzmcyucX');
+    expect(discordLinks).toHaveLength(expectedDiscordUrls.length);
+    expectedDiscordUrls.forEach((url, index) => {
+      expect(discordLinks[index]).toHaveAttribute('href', url);
+    });
   });
 
   test('rotates automatically and supports manual navigation with multiple groups', () => {

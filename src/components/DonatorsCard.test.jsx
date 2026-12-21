@@ -8,10 +8,10 @@ describe('DonatorsCard', () => {
   test('renders configured donators and store link by default', () => {
     render(<DonatorsCard />);
 
-    expect(screen.getByRole('heading', { name: /Meet Our Donators/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Thanks To Our Donators/i })).toBeInTheDocument();
     expect(screen.getByLabelText('Scrolling list of donators')).toBeInTheDocument();
 
-    expect(screen.getByText(/Support us by donating to our store/i)).toBeInTheDocument();
+    expect(screen.getByText(/Support us by donating/i)).toBeInTheDocument();
     const storeLink = screen.getByRole('link', { name: /here!/i });
     expect(storeLink).toHaveAttribute('href', STORE_URL);
   });

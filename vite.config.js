@@ -49,6 +49,13 @@ function injectRouteMeta(html, routePath) {
   output = replaceMetaContent(output, 'name', 'twitter:description', meta.description);
   output = replaceMetaContent(output, 'name', 'twitter:image', meta.image);
 
+  if (meta.noindex && !/<meta\s+[^>]*name="robots"/i.test(output)) {
+    output = output.replace(
+      /<\/head>/i,
+      '    <meta name="robots" content="noindex" />\n  </head>'
+    );
+  }
+
   return output;
 }
 

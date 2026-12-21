@@ -59,6 +59,18 @@ export const ROUTE_META = {
     description:
       'Meet the staff and administration team behind Cable Creative Roleplay.',
   },
+  '/login': {
+    title: 'Login',
+    description:
+      'Sign in with Steam to access your Cable Creative Roleplay dashboard.',
+    noindex: true,
+  },
+  '/dashboard/staff-docs': {
+    title: 'Staff Docs',
+    description:
+      'Staff documentation and resources for Cable Creative Roleplay.',
+    noindex: true,
+  },
   '/gallery': {
     title: 'Gallery',
     description:
@@ -114,6 +126,14 @@ export function formatPageTitle(title) {
   return `${title} | ${SITE_NAME}`;
 }
 
+function formatStaffDocSlugTitle(slug) {
+  return String(slug || '')
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function getPageMeta(pathname = '/') {
   const normalizedPath = normalizeRoutePath(pathname);
   let entry = ROUTE_META[normalizedPath];
@@ -125,6 +145,19 @@ export function getPageMeta(pathname = '/') {
       entry = {
         title: modDoc.title,
         description: modDoc.description,
+      };
+    }
+  }
+
+  if (!entry && normalizedPath.startsWith('/dashboard/staff-docs/')) {
+    const slug = normalizedPath.slice('/dashboard/staff-docs/'.length);
+    if (/^[a-z0-9-]+$/i.test(slug)) {
+      const docTitle = formatStaffDocSlugTitle(slug);
+      entry = {
+        title: docTitle ? `${docTitle} - Staff Docs` : 'Staff Docs',
+        description:
+          'Staff documentation and resources for Cable Creative Roleplay.',
+        noindex: true,
       };
     }
   }
@@ -141,6 +174,7 @@ export function getPageMeta(pathname = '/') {
       image: DEFAULT_IMAGE,
       twitterCard: DEFAULT_TWITTER_CARD,
       siteName: SITE_NAME,
+      noindex: true,
       isNotFound: true,
     };
   }
@@ -156,6 +190,7 @@ export function getPageMeta(pathname = '/') {
     image: entry.image || DEFAULT_IMAGE,
     twitterCard: entry.twitterCard || DEFAULT_TWITTER_CARD,
     siteName: SITE_NAME,
+    noindex: Boolean(entry.noindex),
     isNotFound: false,
   };
 }
