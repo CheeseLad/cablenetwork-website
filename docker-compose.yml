@@ -10,6 +10,7 @@ services:
       - ITEM_SHOP_DATABASE_URL=${ITEM_SHOP_DATABASE_URL}
       - UNTURNED_API_KEY=${UNTURNED_API_KEY}
       - SERVER_ID=${SERVER_ID}
+      - BACKEND_URL=${BACKEND_URL:-https://api.cablenetwork.online}
     ports:
       - "6023:5000"
 
