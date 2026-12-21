@@ -11,6 +11,10 @@ services:
       - UNTURNED_API_KEY=${UNTURNED_API_KEY}
       - SERVER_ID=${SERVER_ID}
       - BACKEND_URL=${BACKEND_URL:-https://api.cablenetwork.online}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - FRONTEND_URL=${FRONTEND_URL:-https://cablenetwork.online}
+      - BACKEND_URL=${BACKEND_URL:-https://api.cablenetwork.online}
+      - STAFF_DOCS_ALLOWED_STEAM_IDS=${STAFF_DOCS_ALLOWED_STEAM_IDS}
     ports:
       - "6023:5000"
 
