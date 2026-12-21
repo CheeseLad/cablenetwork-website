@@ -3,6 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
+const helmet = require('helmet');
 const axios = require('axios');
 const { Filter } = require('bad-words');
 const { InMemoryCache } = require('./cache');
@@ -12,6 +13,7 @@ const {
   searchDocEntries,
   searchEconomyItems
 } = require('./searchIndex');
+const { createAuthRouter } = require('./auth');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -42,8 +44,35 @@ const UapiKey = process.env.UNTURNED_API_KEY;
 const serverID = process.env.UNTURNED_SERVER_ID;
 
 
-app.use(cors());
+const auth = createAuthRouter({
+  steamApiKey: apiKey,
+  logger: logger.child({ component: 'auth' })
+});
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'same-site' }
+  })
+);
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      if (auth.allowedOrigins.has(normalized)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
+    credentials: true
+  })
+);
 app.use(createRequestLogger(logger));
+app.use(auth.router);
 
 const DB_QUERY_TIMEOUT_MS = 10000;
 const MYSQL_POOL_DEFAULTS = {

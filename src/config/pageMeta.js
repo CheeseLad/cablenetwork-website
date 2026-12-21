@@ -59,6 +59,11 @@ export const ROUTE_META = {
     description:
       'Meet the staff and administration team behind Cable Creative Roleplay.',
   },
+  '/dashboard/staff-docs': {
+    title: 'Staff Docs',
+    description:
+      'Staff documentation and resources for Cable Creative Roleplay.',
+  },
   '/gallery': {
     title: 'Gallery',
     description:

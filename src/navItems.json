@@ -9,44 +9,44 @@
     "dropdown": true,
     "items": [
       {
-        "name": "Economy Guide",
-        "href": "/economy-guide"
-      },
-      {
-        "name": "Crypto Guide",
-        "href": "/crypto-guide"
-      },
-      {
-        "name": "Mod IDs List",
-        "href": "/mod-ids-list"
-      },
-      {
-        "name": "Unturned IDs List",
-        "href": "/unturned-ids"
+        "name": "Available Commands",
+        "href": "/commands"
       },
       {
         "name": "Black Market",
         "href": "/black-market"
       },
       {
-        "name": "Server Rules",
-        "href": "/server-rules"
+        "name": "Bypasses Guide",
+        "href": "/bypasses"
+      },
+      {
+        "name": "Crypto Guide",
+        "href": "/crypto-guide"
       },
       {
         "name": "Discord Rules",
         "href": "/discord-rules"
       },
       {
-        "name": "Available Commands",
-        "href": "/commands"
-      },
-      {
-        "name": "Bypasses Guide",
-        "href": "/bypasses"
-      },
-      {
         "name": "Donation Information",
         "href": "/donation-info"
+      },
+      {
+        "name": "Economy Guide",
+        "href": "/economy-guide"
+      },
+      {
+        "name": "Mod IDs List",
+        "href": "/mod-ids-list"
+      },
+      {
+        "name": "Server Rules",
+        "href": "/server-rules"
+      },
+      {
+        "name": "Unturned IDs List",
+        "href": "/unturned-ids"
       }
     ]
   },
@@ -83,6 +83,12 @@
         "href": "/permission-generator"
       }
     ]
+  },
+  {
+    "name": "Account",
+    "dropdown": true,
+    "authMenu": true,
+    "items": []
   },
   {
     "name": "Donation Store",
