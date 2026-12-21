@@ -13,6 +13,8 @@ RUN npm ci --omit=dev
 # Copy the rest of the application code to the working directory
 COPY . .
 
+ENV NODE_ENV=production
+
 EXPOSE 5000
 
 # Run node directly so SIGTERM/SIGINT reach the process

@@ -39,7 +39,7 @@ const port = 5000;
 const apiKey = process.env.STEAM_API_KEY;
 const collectionId = process.env.STEAM_WORKSHOP_COLLECTION_ID;
 const UapiKey = process.env.UNTURNED_API_KEY;
-const serverID = process.env.SERVER_ID;
+const serverID = process.env.UNTURNED_SERVER_ID;
 
 
 app.use(cors());
@@ -67,8 +67,8 @@ const TRANSIENT_DB_ERROR_CODES = new Set([
 ]);
 
 const getItemShopDbConfig = () => {
-  if (process.env.ITEM_SHOP_DATABASE_URL) {
-    const parsedUrl = new URL(process.env.ITEM_SHOP_DATABASE_URL);
+  if (process.env.DATABASE_URL) {
+    const parsedUrl = new URL(process.env.DATABASE_URL);
     return {
       ...MYSQL_POOL_DEFAULTS,
       host: parsedUrl.hostname,
@@ -81,11 +81,11 @@ const getItemShopDbConfig = () => {
 
   return {
     ...MYSQL_POOL_DEFAULTS,
-    host: process.env.ITEM_SHOP_DATABASE_HOST,
-    port: process.env.ITEM_SHOP_DATABASE_PORT ? Number(process.env.ITEM_SHOP_DATABASE_PORT) : 3306,
-    user: process.env.ITEM_SHOP_DATABASE_USER,
-    password: process.env.ITEM_SHOP_DATABASE_PASSWORD,
-    database: process.env.ITEM_SHOP_DATABASE_NAME
+    host: process.env.DATABASE_HOST,
+    port: process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : 3306,
+    user: process.env.DATABASE_USER,
+    password: process.env.DATABASE_PASSWORD,
+    database: process.env.DATABASE_NAME
   };
 };
 

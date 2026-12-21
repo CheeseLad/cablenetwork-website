@@ -5,15 +5,14 @@ services:
     hostname: cablenetwork-website-backend
     restart: unless-stopped
     environment:
+      - NODE_ENV=production
       - STEAM_API_KEY=${STEAM_API_KEY}
       - STEAM_WORKSHOP_COLLECTION_ID=${STEAM_WORKSHOP_COLLECTION_ID}
-      - ITEM_SHOP_DATABASE_URL=${ITEM_SHOP_DATABASE_URL}
+      - DATABASE_URL=${DATABASE_URL}
       - UNTURNED_API_KEY=${UNTURNED_API_KEY}
-      - SERVER_ID=${SERVER_ID}
-      - BACKEND_URL=${BACKEND_URL:-https://api.cablenetwork.online}
+      - UNTURNED_SERVER_ID=${UNTURNED_SERVER_ID}
       - SESSION_SECRET=${SESSION_SECRET}
       - FRONTEND_URL=${FRONTEND_URL:-https://cablenetwork.online}
-      - BACKEND_URL=${BACKEND_URL:-https://api.cablenetwork.online}
       - STAFF_DOCS_ALLOWED_STEAM_IDS=${STAFF_DOCS_ALLOWED_STEAM_IDS}
     ports:
       - "6023:5000"
