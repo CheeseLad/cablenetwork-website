@@ -132,6 +132,99 @@ describe('StaffDocsPage', () => {
     expect(await screen.findByText('Use /vanish when moderating.')).toBeInTheDocument();
   });
 
+  test('searches staff docs from the search bar and navigates to selected result', async () => {
+    global.fetch = vi.fn().mockImplementation(async (url) => {
+      const target = String(url);
+      if (target.endsWith('/api/staff-docs/access')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            authorized: true,
+            authenticated: true,
+            user: {
+              steamId: '76561198000000001',
+              personaName: 'AuthorizedStaff',
+              canAccessStaffDocs: true,
+            },
+          }),
+        };
+      }
+      if (target.endsWith('/api/staff-docs')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            docs: [
+              { slug: 'staff-guide', title: 'Staff Guide', name: 'staff-guide.md' },
+              { slug: 'staff-commands', title: 'Staff Commands', name: 'staff-commands.md' },
+            ],
+          }),
+        };
+      }
+      if (target.includes('/api/staff-docs/search')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            query: 'vanish',
+            results: [
+              {
+                id: 'staff-staff-commands#moderation',
+                title: 'Staff Commands',
+                section: 'Moderation',
+                snippet: 'Use /vanish before spectating.',
+                url: '/dashboard/staff-docs/staff-commands#moderation',
+                category: 'staffDocs',
+              },
+            ],
+          }),
+        };
+      }
+      if (target.endsWith('/api/staff-docs/staff-guide')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            slug: 'staff-guide',
+            title: 'Staff Guide',
+            content: '# Staff Guide\n\nHandle sits fairly.',
+          }),
+        };
+      }
+      if (target.endsWith('/api/staff-docs/staff-commands')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            slug: 'staff-commands',
+            title: 'Staff Commands',
+            content: '# Staff Commands\n\n## Moderation\n\nUse /vanish before spectating.',
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({ error: 'Not found' }) };
+    });
+
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard/staff-docs/staff-guide']}>
+        <Routes>
+          <Route path="/dashboard/staff-docs/:slug" element={<StaffDocsPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const searchInput = await screen.findByRole('searchbox', { name: 'Search staff docs' });
+    await user.type(searchInput, 'vanish');
+
+    const resultBtn = await screen.findByRole('button', { name: /Moderation/i });
+    await user.click(resultBtn);
+
+    expect(await screen.findByText('Use /vanish before spectating.')).toBeInTheDocument();
+  });
+
   test('shows an error alert instead of throwing when Sign Out fails', async () => {
     const user = userEvent.setup();
     global.fetch = vi.fn().mockImplementation(async (url, options) => {

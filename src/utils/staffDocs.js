@@ -39,3 +39,29 @@ export async function fetchStaffDoc(slug, { signal } = {}) {
     content: typeof data.content === 'string' ? data.content : '',
   };
 }
+
+export async function searchStaffDocs(query, { limit = 10, signal } = {}) {
+  const trimmed = String(query || '').trim();
+  if (trimmed.length < 2) {
+    return [];
+  }
+
+  const params = new URLSearchParams({
+    q: trimmed,
+    limit: String(limit),
+  });
+
+  const response = await fetch(`${API_URL}/api/staff-docs/search?${params.toString()}`, {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+    signal,
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error || `Failed to search staff docs (HTTP ${response.status})`);
+  }
+
+  return Array.isArray(data.results) ? data.results : [];
+}

@@ -255,6 +255,35 @@ function scoreEntry(entry, queryLower, tokens) {
   return score;
 }
 
+function searchSectionEntries(entries, query, { limit = 8 } = {}) {
+  const queryLower = query.trim().toLowerCase();
+  const tokens = queryLower.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0 || !Array.isArray(entries)) {
+    return [];
+  }
+
+  const matches = [];
+  for (const entry of entries) {
+    const score = scoreEntry(entry, queryLower, tokens);
+    if (score <= 0) continue;
+
+    matches.push({
+      id: entry.id,
+      title: entry.docTitle,
+      section: entry.section !== entry.docTitle ? entry.section : '',
+      snippet: buildSnippet(entry, queryLower, tokens),
+      url: entry.url,
+      category: entry.category,
+      score
+    });
+  }
+
+  return matches
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ score, ...rest }) => rest);
+}
+
 function searchDocEntries(entries, query, { limitPerCategory = 8 } = {}) {
   const queryLower = query.trim().toLowerCase();
   const tokens = queryLower.split(/\s+/).filter(Boolean);
@@ -362,6 +391,8 @@ function searchEconomyItems(items, query, { limit = 8 } = {}) {
 
 module.exports = {
   buildDocsSearchIndex,
+  parseMarkdownSections,
+  searchSectionEntries,
   searchDocEntries,
   searchEconomyItems
 };

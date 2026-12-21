@@ -12,6 +12,7 @@ import {
   faCompass,
   faSpinner,
   faRightToBracket,
+  faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 import { API_URL } from '../config/api';
 import { DOCS, MOD_ID_DOCS } from '../config/docsConfig';
@@ -86,13 +87,14 @@ const ALL_LOCAL_PAGES = [...STATIC_PAGES.map((p) => ({ ...p, category: 'pages' }
 
 const CATEGORY_META = {
   pages: { label: 'Pages & Guides', icon: faCompass },
+  staffDocs: { label: 'Staff Docs', icon: faShieldHalved },
   docs: { label: 'Documentation', icon: faFileLines },
   economy: { label: 'Economy Items', icon: faCoins },
   modIds: { label: 'Mod IDs', icon: faPuzzlePiece },
   groups: { label: 'RP Groups', icon: faUsers },
 };
 
-const CATEGORY_ORDER = ['pages', 'docs', 'economy', 'modIds', 'groups'];
+const CATEGORY_ORDER = ['pages', 'staffDocs', 'docs', 'economy', 'modIds', 'groups'];
 
 function filterLocalItems(items, queryLower, tokens, limit = 5) {
   const scored = [];
@@ -123,7 +125,7 @@ function filterLocalItems(items, queryLower, tokens, limit = 5) {
     .map(({ score, keywords, ...rest }) => rest);
 }
 
-const EMPTY_REMOTE = { query: '', docs: [], modIds: [], economy: [] };
+const EMPTY_REMOTE = { query: '', docs: [], modIds: [], economy: [], staffDocs: [] };
 
 export const SearchTrigger = ({ onClick, className = '' }) => (
   <button
@@ -216,7 +218,7 @@ const GlobalSearch = ({ isOpen, onOpen, onClose }) => {
       try {
         const response = await fetch(
           `${API_URL}/api/search?q=${encodeURIComponent(trimmedQuery)}&limit=6`,
-          { signal: controller.signal }
+          { signal: controller.signal, credentials: 'include' }
         );
         if (!response.ok) {
           throw new Error(`Search failed (${response.status})`);
@@ -227,6 +229,7 @@ const GlobalSearch = ({ isOpen, onOpen, onClose }) => {
           docs: Array.isArray(data?.results?.docs) ? data.results.docs : [],
           modIds: Array.isArray(data?.results?.modIds) ? data.results.modIds : [],
           economy: Array.isArray(data?.results?.economy) ? data.results.economy : [],
+          staffDocs: Array.isArray(data?.results?.staffDocs) ? data.results.staffDocs : [],
         });
       } catch (err) {
         if (err.name !== 'AbortError') {
@@ -267,6 +270,7 @@ const GlobalSearch = ({ isOpen, onOpen, onClose }) => {
 
     const buckets = {
       pages: localPages,
+      staffDocs: remoteResults.staffDocs,
       docs: remoteResults.docs,
       economy: remoteResults.economy,
       modIds: mergedModIds,

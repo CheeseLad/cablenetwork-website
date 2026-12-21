@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch, faSpinner, faTimes } from '@fortawesome/free-solid-svg-icons';
 import PageHeader from './PageHeader';
 import Button from './Button';
 import DocViewer from './DocViewer';
@@ -9,7 +11,7 @@ import {
   getSteamLoginUrl,
   logoutSteamSession,
 } from '../utils/steamAuth';
-import { fetchStaffDocsList, fetchStaffDoc } from '../utils/staffDocs';
+import { fetchStaffDocsList, fetchStaffDoc, searchStaffDocs } from '../utils/staffDocs';
 
 const StaffDocsPage = () => {
   const { slug: routeSlug } = useParams();
@@ -27,20 +29,31 @@ const StaffDocsPage = () => {
   const [signOutError, setSignOutError] = useState(null);
 
   const [docsListState, setDocsListState] = useState({
-    loadedTick: -1,
+    loading: false,
     docs: [],
     error: null,
   });
   const [docsReloadTick, setDocsReloadTick] = useState(0);
 
   const [activeDocState, setActiveDocState] = useState({
-    requestKey: null,
+    loading: false,
     slug: null,
     title: null,
     content: '',
     error: null,
   });
   const [docReloadTick, setDocReloadTick] = useState(0);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchActiveIndex, setSearchActiveIndex] = useState(0);
+  const [searchState, setSearchState] = useState({
+    query: '',
+    loading: false,
+    results: [],
+    error: null,
+  });
+  const searchContainerRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -73,11 +86,12 @@ const StaffDocsPage = () => {
     if (!accessState.authorized) return;
 
     const controller = new AbortController();
+    setDocsListState((prev) => ({ ...prev, loading: true, error: null }));
 
     fetchStaffDocsList({ signal: controller.signal })
       .then((docs) => {
         setDocsListState({
-          loadedTick: docsReloadTick,
+          loading: false,
           docs,
           error: null,
         });
@@ -85,7 +99,7 @@ const StaffDocsPage = () => {
       .catch((err) => {
         if (err.name === 'AbortError') return;
         setDocsListState({
-          loadedTick: docsReloadTick,
+          loading: false,
           docs: [],
           error: err.message || 'Unable to load staff docs list.',
         });
@@ -95,23 +109,22 @@ const StaffDocsPage = () => {
   }, [accessState.authorized, docsReloadTick]);
 
   const activeSlug = routeSlug || docsListState.docs[0]?.slug || null;
-  const activeDocRequestKey = activeSlug ? `${activeSlug}:${docReloadTick}` : null;
-  const isDocsListLoading =
-    accessState.authorized && docsListState.loadedTick !== docsReloadTick;
-  const isActiveDocLoading =
-    accessState.authorized &&
-    Boolean(activeDocRequestKey) &&
-    activeDocState.requestKey !== activeDocRequestKey;
 
   useEffect(() => {
-    if (!accessState.authorized || !activeSlug || !activeDocRequestKey) return;
+    if (!accessState.authorized || !activeSlug) return;
 
     const controller = new AbortController();
+    setActiveDocState((prev) => ({
+      ...prev,
+      loading: true,
+      slug: activeSlug,
+      error: null,
+    }));
 
     fetchStaffDoc(activeSlug, { signal: controller.signal })
       .then((doc) => {
         setActiveDocState({
-          requestKey: activeDocRequestKey,
+          loading: false,
           slug: doc.slug,
           title: doc.title,
           content: doc.content,
@@ -121,7 +134,7 @@ const StaffDocsPage = () => {
       .catch((err) => {
         if (err.name === 'AbortError') return;
         setActiveDocState({
-          requestKey: activeDocRequestKey,
+          loading: false,
           slug: activeSlug,
           title: null,
           content: '',
@@ -130,7 +143,91 @@ const StaffDocsPage = () => {
       });
 
     return () => controller.abort();
-  }, [accessState.authorized, activeSlug, activeDocRequestKey]);
+  }, [accessState.authorized, activeSlug, docReloadTick]);
+
+  const trimmedSearchQuery = searchQuery.trim();
+
+  useEffect(() => {
+    if (!accessState.authorized) return undefined;
+    if (trimmedSearchQuery.length < 2) {
+      setSearchState({ query: '', loading: false, results: [], error: null });
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setSearchState((prev) => ({ ...prev, loading: true, error: null }));
+
+    const timer = setTimeout(() => {
+      searchStaffDocs(trimmedSearchQuery, { limit: 10, signal: controller.signal })
+        .then((results) => {
+          setSearchState({
+            query: trimmedSearchQuery,
+            loading: false,
+            results,
+            error: null,
+          });
+          setSearchActiveIndex(0);
+        })
+        .catch((err) => {
+          if (err.name === 'AbortError') return;
+          setSearchState({
+            query: trimmedSearchQuery,
+            loading: false,
+            results: [],
+            error: err.message || 'Unable to search staff docs.',
+          });
+        });
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [accessState.authorized, trimmedSearchQuery]);
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(event.target)
+      ) {
+        setSearchOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, []);
+
+  const handleSelectSearchResult = (item) => {
+    if (!item?.url) return;
+    setSearchOpen(false);
+    navigate(item.url);
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setSearchOpen(false);
+      return;
+    }
+
+    if (!searchOpen || searchState.results.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSearchActiveIndex((prev) => (prev + 1) % searchState.results.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSearchActiveIndex(
+        (prev) => (prev - 1 + searchState.results.length) % searchState.results.length
+      );
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const selected = searchState.results[searchActiveIndex];
+      if (selected) handleSelectSearchResult(selected);
+    }
+  };
 
   const handleRetry = () => {
     setAccessState((prev) => ({ ...prev, loading: true, error: null }));
@@ -245,6 +342,7 @@ const StaffDocsPage = () => {
 
   const activeDocMeta = docsListState.docs.find((doc) => doc.slug === activeSlug);
   const pageTitle = activeDocState.title || activeDocMeta?.title || 'Staff Docs';
+  const showSearchDropdown = searchOpen && trimmedSearchQuery.length >= 2;
 
   return (
     <div className="bg-white dark:bg-[#09090b] py-8 transition-colors duration-200">
@@ -254,13 +352,100 @@ const StaffDocsPage = () => {
           subtitle="These docs will include everything you need to successfully staff our server. Don't share these docs with players."
         />
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div ref={searchContainerRef} className="relative max-w-2xl mx-auto mt-2 mb-8">
+          <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#131316] shadow-sm focus-within:ring-2 focus-within:ring-green-500 focus-within:border-green-500 transition-colors">
+            <FontAwesomeIcon
+              icon={searchState.loading ? faSpinner : faSearch}
+              spin={searchState.loading}
+              className="w-4 h-4 text-green-500 shrink-0"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchOpen(true);
+              }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search staff docs..."
+              aria-label="Search staff docs"
+              className="w-full bg-transparent text-sm sm:text-base text-gray-900 dark:text-[#fafafa] placeholder-gray-400 dark:placeholder-[#71717a] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSearchOpen(false);
+                }}
+                aria-label="Clear staff docs search"
+                className="cursor-pointer p-1 text-gray-400 hover:text-gray-700 dark:hover:text-[#fafafa]"
+              >
+                <FontAwesomeIcon icon={faTimes} className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {showSearchDropdown && (
+            <div className="absolute left-0 right-0 mt-2 z-30 rounded-xl border border-gray-200 dark:border-[#27272a] bg-white dark:bg-[#131316] shadow-xl overflow-hidden max-h-96 overflow-y-auto">
+              {searchState.loading && searchState.results.length === 0 ? (
+                <p role="status" className="px-4 py-6 text-center text-sm text-gray-500 dark:text-[#a1a1aa]">
+                  Searching staff docs…
+                </p>
+              ) : searchState.error ? (
+                <p role="alert" className="px-4 py-4 text-center text-sm text-red-600 dark:text-red-400">
+                  {searchState.error}
+                </p>
+              ) : searchState.results.length === 0 ? (
+                <p className="px-4 py-6 text-center text-sm text-gray-500 dark:text-[#a1a1aa]">
+                  No staff docs matched &ldquo;{trimmedSearchQuery}&rdquo;.
+                </p>
+              ) : (
+                <ul role="listbox" aria-label="Staff docs search results" className="p-2 space-y-1">
+                  {searchState.results.map((item, idx) => {
+                    const isActive = idx === searchActiveIndex;
+                    return (
+                      <li key={item.id} role="option" aria-selected={isActive}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setSearchActiveIndex(idx)}
+                          onClick={() => handleSelectSearchResult(item)}
+                          className={`cursor-pointer w-full text-left px-3 py-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-green-500/15 text-green-700 dark:text-green-400'
+                              : 'text-gray-800 dark:text-[#fafafa] hover:bg-gray-100 dark:hover:bg-[#1a1a20]'
+                          }`}
+                        >
+                          <div className="font-medium text-sm truncate">{item.title}</div>
+                          {item.section && (
+                            <div className="text-xs text-gray-500 dark:text-[#a1a1aa] truncate">
+                              {item.section}
+                            </div>
+                          )}
+                          {item.snippet && (
+                            <div className="text-xs text-gray-500 dark:text-[#71717a] line-clamp-1 mt-0.5">
+                              {item.snippet}
+                            </div>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <aside className="lg:col-span-3 rounded-xl border border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#131316] p-4 shadow-sm">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-[#a1a1aa] px-2 mb-3">
               Documents
             </h2>
 
-            {isDocsListLoading ? (
+            {docsListState.loading ? (
               <p role="status" className="text-sm text-gray-600 dark:text-[#a1a1aa] px-2 py-2">
                 Loading documents…
               </p>
@@ -304,7 +489,7 @@ const StaffDocsPage = () => {
           </aside>
 
           <section className="lg:col-span-9 min-w-0">
-            {isActiveDocLoading ? (
+            {activeDocState.loading ? (
               <div className="rounded-xl border border-gray-200 dark:border-[#27272a] bg-white dark:bg-[#131316] p-12 text-center shadow-sm">
                 <p role="status" className="text-sm text-gray-600 dark:text-[#a1a1aa]">
                   Loading document…

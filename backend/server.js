@@ -10,6 +10,7 @@ const { InMemoryCache } = require('./cache');
 const { logger, createRequestLogger } = require('./logger');
 const {
   buildDocsSearchIndex,
+  searchSectionEntries,
   searchDocEntries,
   searchEconomyItems
 } = require('./searchIndex');
@@ -292,23 +293,38 @@ const getDocsSearchIndexCached = () =>
 app.get('/api/search', async (req, res) => {
   const q = String(req.query.q || '').trim();
   const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 6));
+  const session = auth.getSessionFromRequest(req);
+  const canSearchStaffDocs = Boolean(session?.canAccessStaffDocs);
+
+  if (canSearchStaffDocs) {
+    res.setHeader('Cache-Control', 'private, no-store');
+  }
 
   if (q.length < 2) {
     res.json({
       query: q,
-      results: { docs: [], modIds: [], economy: [] }
+      results: { docs: [], modIds: [], economy: [], staffDocs: [] }
     });
     return;
   }
 
   try {
-    const [docsResult, itemsResult] = await Promise.allSettled([
+    const tasks = [
       getDocsSearchIndexCached(),
       getItemsCached()
-    ]);
+    ];
+    if (canSearchStaffDocs) {
+      tasks.push(staffDocs.getStaffDocsSearchIndex());
+    }
+
+    const [docsResult, itemsResult, staffDocsResult] = await Promise.allSettled(tasks);
 
     const docEntries = docsResult.status === 'fulfilled' ? docsResult.value : [];
     const items = itemsResult.status === 'fulfilled' ? itemsResult.value : [];
+    const staffEntries =
+      canSearchStaffDocs && staffDocsResult?.status === 'fulfilled'
+        ? staffDocsResult.value
+        : [];
 
     if (docsResult.status === 'rejected') {
       logger.warn('Docs search index unavailable during search', {
@@ -322,13 +338,22 @@ app.get('/api/search', async (req, res) => {
         err: itemsResult.reason
       });
     }
+    if (canSearchStaffDocs && staffDocsResult?.status === 'rejected') {
+      logger.warn('Staff docs search index unavailable during search', {
+        requestId: req.requestId,
+        err: staffDocsResult.reason
+      });
+    }
 
     const { docs, modIds } = searchDocEntries(docEntries, q, { limitPerCategory: limit });
     const economy = searchEconomyItems(items, q, { limit });
+    const staffDocMatches = canSearchStaffDocs
+      ? searchSectionEntries(staffEntries, q, { limit })
+      : [];
 
     res.json({
       query: q,
-      results: { docs, modIds, economy }
+      results: { docs, modIds, economy, staffDocs: staffDocMatches }
     });
   } catch (err) {
     logger.error('Error executing global search', { requestId: req.requestId, err });

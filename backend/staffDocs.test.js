@@ -156,6 +156,65 @@ test('GET /api/staff-docs/:slug returns 404 when GitHub responds with 404', asyn
   }
 });
 
+test('GET /api/staff-docs/search indexes and returns matching staff doc sections', async () => {
+  const httpClient = {
+    async get(url) {
+      if (url.endsWith('/contents/docs')) {
+        return {
+          data: [
+            { type: 'file', name: 'staff-guide.md', path: 'docs/staff-guide.md', sha: '1' },
+            { type: 'file', name: 'staff-commands.md', path: 'docs/staff-commands.md', sha: '2' },
+          ],
+        };
+      }
+      if (url.endsWith('/staff-guide.md')) {
+        return { data: '# Staff Guide\n\n## Handling Sits\n\nAlways stay neutral.' };
+      }
+      if (url.endsWith('/staff-commands.md')) {
+        return { data: '# Staff Commands\n\n## Moderation\n\nUse /vanish before spectating.' };
+      }
+      const err = new Error('Not Found');
+      err.response = { status: 404 };
+      throw err;
+    },
+  };
+
+  const { server, baseUrl } = await startTestApp({
+    httpClient,
+    getToken: () => 'ghp_test_token',
+  });
+
+  try {
+    const res = await fetch(`${baseUrl}/api/staff-docs/search?q=vanish`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'private, no-store');
+    const body = await res.json();
+    assert.equal(body.results.length, 1);
+    assert.equal(body.results[0].title, 'Staff Commands');
+    assert.equal(body.results[0].section, 'Moderation');
+    assert.equal(body.results[0].url, '/dashboard/staff-docs/staff-commands#moderation');
+    assert.equal(body.results[0].category, 'staffDocs');
+  } finally {
+    server.close();
+  }
+});
+
+test('GET /api/staff-docs/search is blocked when requireStaffDocsAccess denies access', async () => {
+  const { server, baseUrl } = await startTestApp({
+    requireStaffDocsAccess: (req, res) => {
+      res.status(401).json({ authorized: false, error: 'Authentication required' });
+    },
+    getToken: () => 'ghp_test_token',
+  });
+
+  try {
+    const res = await fetch(`${baseUrl}/api/staff-docs/search?q=vanish`);
+    assert.equal(res.status, 401);
+  } finally {
+    server.close();
+  }
+});
+
 test('rate limits /api/staff-docs* routes with 429 when limit is exceeded', async () => {
   const httpClient = {
     async get() {
