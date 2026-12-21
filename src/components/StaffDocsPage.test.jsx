@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import StaffDocsPage from './StaffDocsPage';
@@ -58,28 +58,78 @@ describe('StaffDocsPage', () => {
     expect(screen.getByText(/76561198000000000/)).toBeInTheDocument();
   });
 
-  test('renders Staff Docs heading when backend authorizes Steam ID 76561198000000001', async () => {
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        authorized: true,
-        authenticated: true,
-        user: {
-          steamId: '76561198000000001',
-          personaName: 'AuthorizedStaff',
-          canAccessStaffDocs: true,
-        },
-      }),
+  test('renders Staff Docs list and markdown content when authorized', async () => {
+    global.fetch = vi.fn().mockImplementation(async (url) => {
+      const target = String(url);
+      if (target.endsWith('/api/staff-docs/access')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            authorized: true,
+            authenticated: true,
+            user: {
+              steamId: '76561198000000001',
+              personaName: 'AuthorizedStaff',
+              canAccessStaffDocs: true,
+            },
+          }),
+        };
+      }
+      if (target.endsWith('/api/staff-docs')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            docs: [
+              { slug: 'staff-guide', title: 'Staff Guide', name: 'staff-guide.md' },
+              { slug: 'staff-commands', title: 'Staff Commands', name: 'staff-commands.md' },
+            ],
+          }),
+        };
+      }
+      if (target.endsWith('/api/staff-docs/staff-guide')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            slug: 'staff-guide',
+            title: 'Staff Guide',
+            content: '# Staff Guide Content\n\nHandle sits fairly.',
+          }),
+        };
+      }
+      if (target.endsWith('/api/staff-docs/staff-commands')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            slug: 'staff-commands',
+            title: 'Staff Commands',
+            content: '# Staff Commands\n\nUse /vanish when moderating.',
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({ error: 'Not found' }) };
     });
 
+    const user = userEvent.setup();
+
     render(
-      <MemoryRouter>
-        <StaffDocsPage />
+      <MemoryRouter initialEntries={['/dashboard/staff-docs/staff-guide']}>
+        <Routes>
+          <Route path="/dashboard/staff-docs/:slug" element={<StaffDocsPage />} />
+        </Routes>
       </MemoryRouter>
     );
 
     expect(await screen.findByRole('heading', { name: 'Staff Docs' })).toBeInTheDocument();
+    expect(await screen.findByText('Handle sits fairly.')).toBeInTheDocument();
+
+    const commandsLink = screen.getByRole('link', { name: 'Staff Commands' });
+    await user.click(commandsLink);
+
+    expect(await screen.findByText('Use /vanish when moderating.')).toBeInTheDocument();
   });
 
   test('shows an error alert instead of throwing when Sign Out fails', async () => {

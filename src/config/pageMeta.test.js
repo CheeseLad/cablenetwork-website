@@ -59,16 +59,29 @@ describe('pageMeta', () => {
     expect(getPageMeta('/').isNotFound).toBe(false);
   });
 
-  test('public/sitemap.xml includes every route in ROUTE_META without duplicates', () => {
+  test('returns noindex metadata for staff docs base and slug routes', () => {
+    const baseMeta = getPageMeta('/dashboard/staff-docs');
+    expect(baseMeta.fullTitle).toBe('Staff Docs | Cable Creative Roleplay');
+    expect(baseMeta.noindex).toBe(true);
+    expect(baseMeta.isNotFound).toBe(false);
+
+    const slugMeta = getPageMeta('/dashboard/staff-docs/staff-guide');
+    expect(slugMeta.fullTitle).toBe('Staff Guide - Staff Docs | Cable Creative Roleplay');
+    expect(slugMeta.noindex).toBe(true);
+    expect(slugMeta.isNotFound).toBe(false);
+    expect(slugMeta.url).toBe(`${SITE_URL}/dashboard/staff-docs/staff-guide`);
+  });
+
+  test('public/sitemap.xml includes every indexable route in ROUTE_META without duplicates', () => {
     const sitemapPath = path.resolve(process.cwd(), 'public/sitemap.xml');
     const xml = fs.readFileSync(sitemapPath, 'utf-8');
     const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1]);
 
     expect(new Set(locs).size).toBe(locs.length);
 
-    const expectedUrls = Object.keys(ROUTE_META).map((route) =>
-      route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`
-    );
+    const expectedUrls = Object.entries(ROUTE_META)
+      .filter(([, entry]) => !entry.noindex)
+      .map(([route]) => (route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`));
 
     expect(locs.sort()).toEqual(expectedUrls.sort());
   });

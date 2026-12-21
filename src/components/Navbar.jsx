@@ -222,13 +222,13 @@ const Navbar = () => {
   const timeoutRef = useRef(null);
 
   const handleLogout = useCallback(async () => {
+    if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) {
+      navigate('/', { replace: true });
+    }
     try {
       await logout({ clearOnError: true });
     } catch {
       // Local auth state is cleared by clearOnError even if the network request fails
-    }
-    if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) {
-      navigate('/');
     }
   }, [logout, navigate, pathname]);
 

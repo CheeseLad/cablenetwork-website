@@ -14,6 +14,7 @@ const {
   searchEconomyItems
 } = require('./searchIndex');
 const { createAuthRouter } = require('./auth');
+const { createStaffDocsRouter } = require('./staffDocs');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -38,15 +39,24 @@ const apiCache = new InMemoryCache({
 });
 
 const port = 5000;
-const apiKey = process.env.STEAM_API_KEY;
-const collectionId = process.env.STEAM_WORKSHOP_COLLECTION_ID;
-const UapiKey = process.env.UNTURNED_API_KEY;
-const serverID = process.env.UNTURNED_SERVER_ID;
+const apiKey = process.env.STEAM_API_KEY?.trim();
+const collectionId = process.env.STEAM_WORKSHOP_COLLECTION_ID?.trim();
+const UapiKey = process.env.UNTURNED_API_KEY?.trim();
+const serverID = process.env.UNTURNED_SERVER_ID != null
+  ? String(process.env.UNTURNED_SERVER_ID).trim()
+  : '';
 
 
 const auth = createAuthRouter({
   steamApiKey: apiKey,
   logger: logger.child({ component: 'auth' })
+});
+
+const staffDocs = createStaffDocsRouter({
+  requireStaffDocsAccess: auth.requireStaffDocsAccess,
+  apiCache,
+  logger: logger.child({ component: 'staffDocs' }),
+  timeoutMs: HTTP_TIMEOUT_MS
 });
 
 app.use(
@@ -73,6 +83,7 @@ app.use(
 );
 app.use(createRequestLogger(logger));
 app.use(auth.router);
+app.use(staffDocs.router);
 
 const DB_QUERY_TIMEOUT_MS = 10000;
 const MYSQL_POOL_DEFAULTS = {
@@ -408,7 +419,7 @@ app.get('/api/server', async (req, res) => {
         });
         const data = response.data;
 
-        if (data && data.id === serverID) {
+        if (data && data.id != null && String(data.id).trim() === serverID) {
           return {
             id: data.id,
             address: data.address,
@@ -433,6 +444,10 @@ app.get('/api/server', async (req, res) => {
 
         const notFoundError = new Error('Server data not found.');
         notFoundError.statusCode = 404;
+        notFoundError.returnedId = data?.id ?? null;
+        if (typeof data === 'string') {
+          notFoundError.upstreamMessage = data.trim().slice(0, 200);
+        }
         throw notFoundError;
       },
       { fallbackToStale: true }
@@ -441,7 +456,12 @@ app.get('/api/server', async (req, res) => {
     res.json(serverData);
   } catch (error) {
     if (error.statusCode === 404) {
-      logger.warn('Unturned server data not found', { requestId: req.requestId, serverID });
+      logger.warn('Unturned server data not found', {
+        requestId: req.requestId,
+        serverID,
+        returnedId: error.returnedId,
+        ...(error.upstreamMessage ? { upstreamMessage: error.upstreamMessage } : {})
+      });
       res.status(404).json({ error: 'Server data not found.' });
       return;
     }

@@ -1,5 +1,6 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Disallow: /dashboard
+Disallow: /login
 
 Sitemap: https://cablenetwork.online/sitemap.xml

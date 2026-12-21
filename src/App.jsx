@@ -20,6 +20,7 @@ import ModIdsDocPage from './components/ModIdsDocPage';
 import PageTitleUpdater from './components/PageTitleUpdater';
 import Gallery from './components/Gallery';
 import RequireAuth from './components/RequireAuth';
+import LoginRedirect from './components/LoginRedirect';
 import Button from './components/Button';
 import { DOCS } from './config/docsConfig';
 
@@ -51,12 +52,14 @@ function App() {
               <Route path="/store" element={<ShopPageV2 />} />
               */}
               <Route path="/economy" element={<ItemTable />} />
+              <Route path="/login" element={<LoginRedirect />} />
               <Route path="/overview" element={<Navigate to="/dashboard/overview" replace />} />
               <Route path="/staff-docs" element={<Navigate to="/dashboard/staff-docs" replace />} />
               <Route path="/dashboard" element={<Navigate to="/dashboard/overview" replace />} />
               <Route path="/dashboard" element={<RequireAuth />}>
-                <Route path="overview" element={<Navigate to="/dashboard/staff-docs" replace />} />
-                <Route path="staff-docs" element={<StaffDocsPage />} />
+                <Route path="overview" element={<Navigate to="/dashboard/staff-docs/staff-guide" replace />} />
+                <Route path="staff-docs" element={<Navigate to="/dashboard/staff-docs/staff-guide" replace />} />
+                <Route path="staff-docs/:slug" element={<StaffDocsPage />} />
                 <Route
                   path="*"
                   element={
