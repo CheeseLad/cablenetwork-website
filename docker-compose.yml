@@ -1,31 +1,37 @@
 services:
+  cablenetwork-website-frontend:
+    image: ghcr.io/cheeselad/cablenetwork-website-frontend:latest
+    container_name: cablenetwork-website-frontend
+    hostname: cablenetwork-website-frontend
+    restart: unless-stopped
+    depends_on:
+      - cablenetwork-website-backend
+    networks:
+      - cheeselab
+    ports:
+      - "6022:80"
   cablenetwork-website-backend:
     image: ghcr.io/cheeselad/cablenetwork-website-backend-api:latest
     container_name: cablenetwork-website-backend
     hostname: cablenetwork-website-backend
     restart: unless-stopped
     environment:
+      - NODE_ENV=production
+      - BACKEND_URL=https://api.cablenetwork.online
+      - COOKIE_SECURE=true
       - STEAM_API_KEY=${STEAM_API_KEY}
       - STEAM_WORKSHOP_COLLECTION_ID=${STEAM_WORKSHOP_COLLECTION_ID}
-      - ITEM_SHOP_DATABASE_URL=${ITEM_SHOP_DATABASE_URL}
+      - DATABASE_URL=${DATABASE_URL}
       - UNTURNED_API_KEY=${UNTURNED_API_KEY}
-      - SERVER_ID=${SERVER_ID}
+      - UNTURNED_SERVER_ID=${UNTURNED_SERVER_ID}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - STAFF_STEAM_IDS=${STAFF_STEAM_IDS}
+      - GITHUB_STAFF_DOCS_TOKEN=${GITHUB_STAFF_DOCS_TOKEN}
+    networks:
+      - cheeselab
     ports:
       - "6023:5000"
 
-  cablenetwork-website-frontend:
-    image: ghcr.io/cheeselad/cablenetwork-website-frontend:latest
-    container_name: cablenetwork-website-frontend
-    hostname: cablenetwork-website-frontend
-    restart: unless-stopped
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.cablenetwork-website-frontend.entrypoints=https"
-      - "traefik.http.routers.cablenetwork-website-frontend.rule=Host(`www.cablenetwork.online`)"
-      - "traefik.http.routers.cablenetwork-website-frontend-base-url.entrypoints=https"
-      - "traefik.http.routers.cablenetwork-website-frontend-base-url.rule=Host(`cablenetwork.online`)"
-
 networks:
-  default:
-    name: traefik_net
+  cheeselab:
     external: true

@@ -119,7 +119,7 @@ function createLogger(options = {}) {
         ...(mergedMeta || {})
       });
     } else {
-      const levelTag = level.toUpperCase().padEnd(5, ' ');
+      const levelTag = level.toUpperCase();
       let metaSuffix = '';
       let stackOutput = '';
 
